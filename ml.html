@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potensial machine learning interaktif</title>
+<meta name="description" content="Animasi interaktif potensial antaratom machine learning: deskriptor, graf kristal, message passing, pelatihan, dan relaksasi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc914'/%3E%3Cg fill='none' stroke='%230e1e3c' stroke-width='2.4'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/gaya.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="js/fisika.js"></script>
+<script defer src="js/lab.js"></script>
+<script defer src="js/ml.js"></script>
+</head>
+<body>
+<nav class="jalur" aria-label="Daftar adegan"><a class="rumah" href="index.html">Dari elektron ke bahan</a><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
+<header class="pembuka" id="pembuka"><canvas aria-hidden="true"></canvas><div class="isi"><div class="plat"><h1>Machine learning untuk atom</h1><p>DFT memberi jawaban yang teliti, tetapi mahal. Jaringan saraf bisa mempelajari peta dari posisi atom ke energi dan gaya, lalu menjawab ribuan kali lebih cepat. Di sini Anda melatih satu jaringan sampai jadi.</p><ul class="legenda"><li><i style="background:#ffc914"></i>Kerapatan elektron</li><li><i style="background:#45cfe0"></i>Potensial</li><li><i style="background:#c39bff"></i>Orbital</li><li><i style="background:#ff7a5c"></i>Energi dan gaya</li></ul></div></div></header>
+<main><section class="bagian"><div><h2>Apa yang ingin dipelajari</h2><p>Model tidak belajar kimia dari buku. Ia belajar dari ribuan contoh: susunan atom ini energinya sekian, gayanya ke sana.</p></div></section>
+<section class="adegan" id="biaya" data-nama="Mengapa ML"><h3>Dua cara menghitung energi, dua cara biayanya tumbuh</h3><p class="inti">DFT menyelesaikan persamaan kuantum di setiap langkah. Model ML cukup mengalikan matriks. Tambah jumlah atom dan bandingkan jarak yang ditempuh keduanya.</p><div class="susun"><div class="panggung" id="p-biaya"><div><canvas role="img" aria-label="Animasi: Dua cara menghitung energi, dua cara biayanya tumbuh"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<p>DFT biasa tumbuh kira-kira sebanding dengan <span data-tex="N^3"></span>, karena semua orbital harus saling tegak lurus. Potensial ML hanya melihat tetangga dekat, jadi biayanya sebanding dengan <span data-tex="N"></span>.</p>
+<p>Waktu di grafik adalah perkiraan orde besaran. Nilai sebenarnya bergantung pada komputer, bahan, dan modelnya.</p>
+<h4>Yang dikorbankan</h4>
+<p>Model ML tidak menghasilkan orbital, pita energi, atau celah pita. Ia hanya memberi energi, gaya, tegangan, dan besaran lain yang memang dilatihkan.</p>
+</div></div></section>
+<section class="adegan" id="gaya" data-nama="Energi dan gaya"><h3>Gaya adalah kemiringan permukaan energi</h3><p class="inti">Seret atom. Panah merah menunjukkan gaya di setiap atom, yang dihitung dari turunan energi total.</p><div class="susun"><div class="panggung" id="p-gaya"><div><canvas role="img" aria-label="Animasi: Gaya adalah kemiringan permukaan energi"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<div class="rumus" data-tex="\ene{E}=\ene{E}(\vR_1,\dots,\vR_N),\qquad \ene{\mathbf F_i}=-\frac{\partial \ene{E}}{\partial \vR_i}"></div>
+<p>Fungsi <span data-tex="\ene{E}"></span> ini disebut permukaan energi potensial. DFT menghitungnya titik demi titik. Tugas ML adalah meniru seluruh permukaannya.</p>
+<p>Kalau gaya diperoleh dari turunan energi model, energi pasti kekal saat atom bergerak. Turunannya dihitung otomatis dengan cara yang sama seperti saat melatih jaringan.</p>
+<div class="coba"><p>Dekatkan dua atom sampai hampir berimpit, lalu tekan Lepaskan. Tolakan mendorongnya kembali ke jarak ikatan.</p></div>
+</div></div></section>
+<section class="adegan" id="ciri" data-nama="Deskriptor"><h3>Memutar molekul tidak boleh mengubah energinya</h3><p class="inti">Koordinat mentah berubah saat molekul diputar atau digeser, padahal energinya sama. Maka jaringan diberi masukan yang tidak ikut berubah.</p><div class="susun"><div class="panggung" id="p-ciri"><div><canvas role="img" aria-label="Animasi: Memutar molekul tidak boleh mengubah energinya"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<p>Jarak antaratom adalah pilihan paling sederhana. Setiap jarak diuraikan menjadi sederet angka lewat fungsi basis berbentuk bukit.</p>
+<div class="rumus" data-tex="G_k(i)=\sum_{j}e^{-\eta(r_{ij}-R_k)^2}\,f_\text{potong}(r_{ij})"></div>
+<p>Karena dijumlahkan atas semua tetangga, urutan atom juga tidak berpengaruh. Fungsi potong membuat sumbangan tetangga jauh turun mulus ke nol, supaya gaya tidak melompat.</p>
+<div class="coba"><p>Putar molekul: angka koordinat berubah, batang ciri tetap. Lalu regangkan: barulah batangnya bergerak.</p></div>
+</div></div></section>
+<section class="bagian"><div><h2>Dari kristal ke jaringan</h2><p>Kristal diubah menjadi graf: atom menjadi simpul, kedekatan menjadi garis penghubung.</p></div></section>
+<section class="adegan" id="graf" data-nama="Graf kristal"><h3>Membuat graf dari kristal</h3><p class="inti">Setiap atom dihubungkan dengan semua atom di dalam radius potong. Geser radiusnya dan lihat jumlah hubungan bertambah.</p><div class="susun"><div class="panggung" id="p-graf"><div><canvas role="img" aria-label="Animasi: Membuat graf dari kristal"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<p>Kristal berulang tanpa batas, jadi tetangga boleh berada di sel sebelah. Garis yang keluar dari kotak masuk lagi dari sisi seberang.</p>
+<p>Jarak saja belum cukup: dua susunan bisa punya jarak sama tetapi sudut berbeda. Karena itu banyak model menambahkan sudut ikatan.</p>
+<h4>Contoh: CHGNet</h4>
+<p>CHGNet memakai dua graf. Graf atom mencatat jarak sampai 6 Å. Graf ikatan mencatat sudut antara pasangan ikatan yang lebih pendek dari 3 Å.</p>
+</div></div></section>
+<section class="adegan" id="pesan" data-nama="Message passing"><h3>Atom saling berkirim pesan</h3><p class="inti">Di setiap lapis, tiap atom mengumpulkan informasi dari tetangganya lalu memperbarui dirinya. Klik atom lain untuk memindahkan pusatnya.</p><div class="susun"><div class="panggung" id="p-pesan"><div><canvas role="img" aria-label="Animasi: Atom saling berkirim pesan"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<div class="rumus" data-tex="\orb{h_i^{(t+1)}}=\orb{h_i^{(t)}}+\sum_{j\in\mathcal N(i)}\phi\big(\orb{h_i^{(t)}},\orb{h_j^{(t)}},r_{ij}\big)"></div>
+<p>Setelah satu lapis, atom mengenal tetangga dekatnya. Setelah dua lapis, ia mengenal tetangga dari tetangganya. Fungsi <span data-tex="\phi"></span> adalah jaringan saraf kecil yang bobotnya dilatih.</p>
+<p>Di akhir, tiap atom memberi sumbangan energi, lalu semuanya dijumlahkan:</p>
+<div class="rumus" data-tex="\ene{E}=\sum_i \ene{E_i}\big(\orb{h_i^{(T)}}\big)"></div>
+<p>Penjumlahan ini membuat model yang dilatih pada sel kecil bisa dipakai pada sel besar.</p>
+</div></div></section>
+<section class="bagian"><div><h2>Melatih jaringan</h2><p>Bobot jaringan awalnya acak. Pelatihan mengubahnya sedikit demi sedikit sampai tebakannya cocok dengan data.</p></div></section>
+<section class="adegan" id="latih" data-nama="Pelatihan"><h3>Latih jaringan sungguhan di peramban ini</h3><p class="inti">Empat jaringan kecil belajar energi ikatan dua atom. Klik grafik untuk menambah satu data DFT di jarak itu, lalu tekan Latih.</p><div class="susun penuh"><div class="panggung" id="p-latih"><div><canvas role="img" aria-label="Animasi: Latih jaringan sungguhan di peramban ini"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<div>
+<div class="rumus" data-tex="\mathcal L=w_E\big(\ene{E}-\ene{E^\text{DFT}}\big)^2+w_F\big|\ene{\mathbf F}-\ene{\mathbf F^\text{DFT}}\big|^2"></div>
+<h4>Data gaya sangat berharga</h4>
+<p>Satu perhitungan DFT memberi satu energi, tetapi memberi <span data-tex="3N"></span> komponen gaya. Gaya memberi tahu kemiringan kurva, sehingga bentuknya tertangkap dengan data jauh lebih sedikit.</p>
+</div>
+<div>
+<h4>Pita ragu</h4>
+<p>Empat jaringan dimulai dari bobot berbeda. Di tempat yang ada datanya mereka sepakat. Di tempat tanpa data jawabannya berpencar. Lebar pencaran itu menjadi ukuran ketidakpastian.</p>
+<h4>Belajar aktif</h4>
+<p>Hitung DFT hanya di tempat model paling ragu, latih lagi, lalu ulangi. Cara ini menghemat banyak perhitungan.</p>
+</div>
+<div class="coba"><p>Latih dengan energi saja sampai galatnya berhenti turun. Lalu ganti ke energi dan gaya. Bandingkan bentuk kurvanya di antara titik data.</p><p>Perhatikan sisi kanan yang tidak ada datanya. Tiap jaringan tetap memberi jawaban, padahal jawabannya bisa keliru.</p></div>
+</div></div></section>
+<section class="adegan" id="laju" data-nama="Laju belajar"><h3>Laju belajar: seberapa jauh melangkah tiap kali</h3><p class="inti">Melatih berarti menuruni lembah galat. Atur panjang langkahnya dan lihat apakah bola sampai ke dasar.</p><div class="susun"><div class="panggung" id="p-laju"><div><canvas role="img" aria-label="Animasi: Laju belajar: seberapa jauh melangkah tiap kali"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<div class="rumus" data-tex="\theta\leftarrow\theta-\eta\,\nabla_\theta\mathcal L"></div>
+<p>Terlalu kecil: arahnya benar, tetapi lama sekali. Terlalu besar: bola memantul melintasi lembah, bahkan terlempar keluar.</p>
+<p>Pilihan momentum mengingat arah langkah sebelumnya, sehingga ayunan melintang teredam. Metode Adam, yang dipakai adegan sebelumnya, menggabungkan momentum dengan panjang langkah yang berbeda untuk tiap bobot.</p>
+<p>Rumusnya mirip relaksasi struktur. Bedanya, yang digeser di sini adalah bobot jaringan, bukan posisi atom.</p>
+</div></div></section>
+<section class="bagian"><div><h2>Memakai model</h2><p>Setelah terlatih, model menggantikan DFT pada pekerjaan yang butuh ribuan evaluasi gaya.</p></div></section>
+<section class="adegan" id="relaksasi" data-nama="Relaksasi cepat"><h3>Merapikan struktur sebelum diserahkan ke DFT</h3><p class="inti">Tekan Acak untuk merusak posisi atom, lalu Relaksasi. Atom bergerak mengikuti gaya sampai gaya terbesar di bawah fmax.</p><div class="susun"><div class="panggung" id="p-relaksasi"><div><canvas role="img" aria-label="Animasi: Merapikan struktur sebelum diserahkan ke DFT"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<p>Algoritma FIRE memperlakukan atom seperti bola yang menggelinding. Selama bergerak searah gaya, langkahnya dipercepat. Begitu menanjak, ia direm.</p>
+<h4>fmax</h4>
+<p>Ambang gaya terbesar untuk berhenti, biasanya 0,05 sampai 0,1 eV/Å untuk tahap awal. Tidak perlu terlalu ketat, sebab hasilnya masih akan dirapikan oleh DFT.</p>
+<h4>Mengapa tetap perlu DFT</h4>
+<p>Posisi hasil ML sudah dekat, tetapi galatnya masih lebih besar daripada DFT. Memulai DFT dari struktur ini memangkas banyak langkah relaksasi.</p>
+</div></div></section>
+<section class="adegan" id="pilih" data-nama="Mencari struktur"><h3>Coba banyak titik awal, serahkan yang terbaik ke DFT</h3><p class="inti">Satu relaksasi hanya menemukan lembah terdekat. Dengan ML yang murah, puluhan titik awal bisa dicoba sekaligus.</p><div class="susun penuh"><div class="panggung" id="p-pilih"><div><canvas role="img" aria-label="Animasi: Coba banyak titik awal, serahkan yang terbaik ke DFT"></canvas></div><div class="kendali"></div><p class="baca"></p></div><div class="catatan">
+<div>
+<h4>Alurnya</h4>
+<ol><li>Bangkitkan banyak struktur awal secara acak.</li><li>Relaksasi semuanya dengan ML.</li><li>Urutkan menurut energi, buang yang kembar.</li><li>Relaksasi beberapa yang terbaik dengan DFT.</li></ol>
+</div>
+<div>
+<h4>Mengapa tidak ambil satu saja</h4>
+<p>Selisih energi antarkandidat sering lebih kecil daripada galat model. Urutannya bisa tertukar setelah dihitung dengan DFT, jadi beberapa kandidat perlu diperiksa. Selisih ML dan DFT di adegan ini dibuat sebagai contoh. Coba periksa satu kandidat saja.</p>
+</div>
+<div>
+<h4>Kapan boleh percaya</h4>
+<p>Model andal untuk susunan yang mirip data latihnya. Unsur, ikatan, atau tekanan yang jarang muncul di data latih harus selalu diperiksa ulang dengan DFT.</p>
+</div>
+</div></div></section>
+</main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p><p>Rujukan: Behler dan Parrinello (2007); Batzner dkk. (2022); Deng dkk. (2023) untuk CHGNet; Bitzek dkk. (2006) untuk FIRE. Kembali ke <a href="dft.html">teori fungsional kerapatan</a>.</p></div></footer>
+</body>
+</html>

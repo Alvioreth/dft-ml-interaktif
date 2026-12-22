@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dari elektron ke bahan: DFT dan machine learning</title>
+<meta name="description" content="Belajar teori fungsional kerapatan dan potensial machine learning lewat animasi interaktif berbahasa Indonesia.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc914'/%3E%3Cg fill='none' stroke='%230e1e3c' stroke-width='2.4'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/gaya.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="js/fisika.js"></script>
+<script defer src="js/lab.js"></script>
+<script defer src="js/beranda.js"></script>
+</head>
+<body>
+<header class="pembuka" id="pembuka"><canvas aria-hidden="true"></canvas><div class="isi"><div class="plat"><h1>Dari elektron ke bahan</h1><p>Belajar DFT dan potensial machine learning dengan menggeser, menyeret, dan merusaknya sendiri. Gerakkan kursor: garis kontur di belakang tulisan ini adalah kerapatan elektron yang ikut berubah.</p></div></div></header>
+<main class="pilihan"><a class="pintu" href="dft.html"><canvas id="k-dft" aria-hidden="true"></canvas><div><h2>Teori fungsional kerapatan</h2><p>Mulai dari persoalan banyak elektron, lalu zona Brillouin dan cara menentukannya, sampai arti setiap parameter di berkas masukan.</p></div></a><a class="pintu" href="ml.html"><canvas id="k-ml" aria-hidden="true"></canvas><div><h2>Machine learning untuk atom</h2><p>Bagaimana jaringan saraf belajar energi dan gaya dari DFT, dari graf kristal sampai relaksasi struktur.</p></div></a></main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p></div></footer>
+</body>
+</html>

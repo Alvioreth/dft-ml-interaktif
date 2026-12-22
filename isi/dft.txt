@@ -1,0 +1,176 @@
+@bagian Fisikanya
+Mengapa persoalan elektron begitu sulit, dan trik apa yang membuatnya bisa dihitung.
+
+@adegan banyak | Banyak elektron | Fungsi gelombang terlalu besar untuk disimpan
+Elektron saling tolak, jadi gerak satu elektron bergantung pada semua elektron lain. Tambah jumlahnya dan lihat ukuran datanya meledak.
+$$\hat H\,\orb{\Psi}(\vr_1,\dots,\vr_N)=\ene{E}\,\orb{\Psi}(\vr_1,\dots,\vr_N)$$
+Persamaan Schrödinger ini benar, tetapi $\orb{\Psi}$ punya $3N$ koordinat. Dengan 10 titik kisi saja per koordinat, dibutuhkan $10^{3N}$ angka.
+Kerapatan elektron $\den{n(\vr)}$ hanya punya tiga koordinat, berapa pun jumlah elektronnya. Itulah alasan DFT ada.
+<div class="coba"><p>Geser ke 27 elektron. Jumlah angkanya sudah melampaui perkiraan jumlah atom di alam semesta teramati, sekitar 10⁸⁰.</p></div>
+
+@adegan kerapatan | Hohenberg–Kohn | Kerapatan saja sudah cukup
+Seret titik biru untuk mengubah potensial. Setiap bentuk potensial menghasilkan satu kerapatan keadaan dasar yang khas, dan sebaliknya.
+$$\den{n(\vr)}\;\Longleftrightarrow\;\pot{v_\text{ext}(\vr)}\;\Longrightarrow\;\hat H\;\Longrightarrow\;\text{semua sifat}$$
+Teorema pertama Hohenberg–Kohn: dua potensial yang berbeda (lebih dari sekadar geseran tetap) tidak mungkin memberi kerapatan keadaan dasar yang sama. Jadi kerapatan menyimpan seluruh informasi sistem.
+Dalam kristal, $\pot{v_\text{ext}}$ berasal dari inti atom. Puncak kerapatan menunjukkan letak inti, dan ketajamannya menunjukkan muatan inti.
+<div class="coba"><p>Pilih dua sumur, lalu perdalam salah satunya. Kerapatan segera pindah ke sumur yang lebih dalam.</p></div>
+
+@adegan variasi | Prinsip variasi | Kerapatan yang benar adalah yang energinya terendah
+Tebak lebar awan elektron. Terlalu sempit, energi kinetiknya mahal. Terlalu lebar, energi potensialnya mahal.
+$$\ene{E_0}=\min_{\den{n}}\,\ene{E}[\den{n}]$$
+Teorema kedua: energi dari tebakan mana pun tidak pernah lebih rendah daripada energi keadaan dasar. Mencari keadaan dasar berubah menjadi mencari dasar lembah.
+Contoh ini memakai osilator harmonik, dengan $\ene{E}(\alpha)=\tfrac{\alpha}{4}+\tfrac{1}{4\alpha}$ dan minimum tepat 0,5 hartree di $\alpha=1$.
+<div class="coba"><p>Sempitkan awan sampai ujung kiri. Garis kinetik melonjak: inilah asas ketidakpastian dalam bentuk energi.</p></div>
+
+@adegan kohnsham | Kohn–Sham | Elektron pengganti yang tidak saling tolak
+Kohn dan Sham mengganti elektron asli dengan elektron semu yang bergerak sendiri-sendiri, tetapi kerapatannya dibuat sama. Pilih satu suku energi untuk melihat perannya saat dua atom mendekat.
+$$\Big[-\tfrac12\nabla^2+\pot{v_\text{ext}}+\pot{v_\text{H}}[\den{n}]+\pot{v_\text{xc}}[\den{n}]\Big]\orb{\psi_i}=\ene{\varepsilon_i}\,\orb{\psi_i}$$
+$$\ene{E}[\den{n}]=\ene{T_s}+\ene{E_\text{ext}}+\ene{E_\text{H}}+\ene{E_\text{xc}}+\ene{E_\text{inti}}$$
+Suku $\ene{T_s}$ adalah energi kinetik elektron semu, $\ene{E_\text{ext}}$ tarikan inti, dan $\ene{E_\text{H}}$ tolakan listrik klasik antarelektron. Semua yang tersisa, yaitu efek kuantum yang tidak diketahui persis, dikumpulkan di $\ene{E_\text{xc}}$.
+Ikatan kimia muncul dari persaingan suku-suku besar ini. Selisih akhirnya kecil, sehingga ketelitian numerik menjadi penting.
+
+@adegan scf | Siklus SCF | Potensial butuh kerapatan, kerapatan butuh potensial | penuh
+Jalan keluarnya adalah mengulang sampai keduanya cocok. Ini perhitungan Kohn–Sham satu dimensi yang sungguh-sungguh berjalan. Tekan Jalankan.
+<div>
+$$\den{n_\text{masuk}^{(i+1)}}=(1-\beta)\,\den{n_\text{masuk}^{(i)}}+\beta\,\den{n_\text{keluar}^{(i)}}$$
+<h4>Empat langkah yang berulang</h4>
+Tebak kerapatan, hitung potensial efektif, selesaikan orbital, lalu susun kerapatan baru dari $\den{n}=\sum_i 2|\orb{\psi_i}|^2$. Kalau kerapatan masuk dan keluar sudah sama, siklus selesai.
+</div>
+<div>
+<h4>mixing_beta</h4>
+Porsi kerapatan baru yang dicampurkan. Terlalu kecil membuat siklus lambat. Terlalu besar membuat muatan melompat bolak-balik dan tidak pernah selesai. Nilai lazim 0,2 sampai 0,7.
+<h4>conv_thr</h4>
+Batas galat untuk berhenti. Untuk energi biasanya 10⁻⁶ Ry sudah cukup. Untuk gaya dan tegangan perlu lebih ketat, misalnya 10⁻⁸ Ry.
+</div>
+<div class="coba"><p>Pasang β = 1 dan tebakan awal menumpuk di kiri. Lihat muatan berayun kiri-kanan tanpa henti.</p><p>Lalu ulangi dengan β = 0,6. Galat turun seperti garis lurus pada skala logaritmik.</p></div>
+
+@adegan xc | Fungsional xc | Satu-satunya bagian yang harus ditebak
+Bentuk persis energi pertukaran–korelasi tidak diketahui. Pilihan fungsional adalah pilihan pendekatan fisika, bukan sekadar pengaturan program.
+$$\ene{E_x^\text{PBE}}=\int \den{n}\,\varepsilon_x^\text{hom}(\den{n})\,F_x(s)\,d\vr,\quad s=\frac{|\nabla \den{n}|}{2k_F\den{n}}$$
+<div class="tabel"><table><tr><th>Fungsional</th><th>Yang dilihat</th><th>Watak umum</th></tr><tr><td>LDA</td><td>Kerapatan setempat</td><td>Ikatan terlalu kuat, kisi terlalu kecil</td></tr><tr><td>PBE (GGA)</td><td>Ditambah gradien</td><td>Kisi sedikit terlalu besar, celah pita terlalu kecil</td></tr><tr><td>PBE-D3</td><td>PBE ditambah dispersi</td><td>Memperbaiki molekul dan lapisan yang berikatan lemah</td></tr><tr><td>HSE06</td><td>Sebagian pertukaran eksak</td><td>Celah lebih baik, jauh lebih mahal</td></tr></table></div>
+Koreksi D3 hanya bergantung pada letak inti. Energi, gaya, dan tegangan berubah, tetapi pita energi pada geometri yang sama tidak berubah.
+
+@bagian Kristal dan zona Brillouin
+Kristal punya sekitar 10²³ elektron. Keteraturannya membuat kita cukup menghitung satu sel, asalkan paham ruang-k.
+
+@adegan bloch | Teorema Bloch | Gelombang di kristal hanya berbeda fase antarsel
+Setiap orbital kristal adalah pola yang berulang di tiap sel dikalikan gelombang panjang. Bilangan k menentukan seberapa cepat fasenya berputar.
+$$\orb{\psi_{n\vk}}(\vr)=e^{i\vk\cdot\vr}\,u_{n\vk}(\vr),\qquad u_{n\vk}(\vr+\vR)=u_{n\vk}(\vr)$$
+Pada $k=0$ semua sel sefase. Pada $k=\pi/a$ sel bertetangga berlawanan tanda.
+Lewat dari itu, tidak ada yang baru: gelombang dengan $k$ dan $k-2\pi/a$ bernilai sama di setiap atom. Maka cukup dipakai rentang $-\pi/a$ sampai $\pi/a$. Rentang itulah zona Brillouin pertama.
+<div class="coba"><p>Geser k melewati 1. Garis putus-putus adalah gelombang setara dengan k yang lebih kecil. Keduanya selalu bertemu di setiap atom.</p></div>
+
+@adegan kisibalik | Menentukan zona | Cara menentukan zona Brillouin, langkah demi langkah | penuh
+Seret ujung vektor kisi di sebelah kiri. Kisi balik dan zona Brillouin di kanan dibangun ulang seketika.
+<div>
+$$\va_i\cdot\vb_j=2\pi\,\delta_{ij}$$
+<h4>Langkahnya</h4>
+<ol><li>Dari vektor kisi <span data-tex="\va_1,\va_2"></span>, hitung vektor kisi balik <span data-tex="\vb_1,\vb_2"></span> dan gambar semua titik <span data-tex="\vG"></span>.</li><li>Pilih satu titik sebagai Γ, lalu tarik garis ke titik-titik tetangga.</li><li>Di tengah setiap garis, buat garis potong yang tegak lurus.</li><li>Daerah terkecil yang mengelilingi Γ adalah zona Brillouin pertama.</li></ol>
+</div>
+<div>
+<h4>Artinya</h4>
+Zona pertama berisi semua titik k yang lebih dekat ke Γ daripada ke titik kisi balik lain. Tepinya memenuhi syarat difraksi Bragg, sehingga celah pita terbuka di sana.
+$$2\,\vk\cdot\vG=|\vG|^2$$
+Zona kedua dan ketiga terpecah-pecah, tetapi luas masing-masing sama persis dengan zona pertama.
+</div>
+<div class="coba"><p>Panjangkan satu vektor kisi. Zona Brillouin menyempit pada arah yang sama. Ruang nyata besar berarti ruang-k kecil, dan karena itu sel besar butuh lebih sedikit titik-k.</p></div>
+
+@adegan bz3 | Zona 3D | Zona Brillouin tiga dimensi dan titik simetri tinggi
+Caranya sama, hanya garis potong berganti menjadi bidang potong. Seret untuk memutar.
+Titik simetri tinggi adalah titik istimewa di pusat, muka, rusuk, dan sudut zona. Γ selalu di pusat. Nama lain bergantung pada jenis kisi.
+Struktur pita digambar sepanjang garis penghubung titik-titik ini, sebab puncak dan dasar pita paling sering berada di sana. Tanda | berarti lintasan melompat.
+<div class="tabel"><table><tr><th>Kisi nyata</th><th>Bentuk zona</th><th>Contoh</th></tr><tr><td>Kubus sederhana</td><td>Kubus</td><td>Perovskit kubik</td></tr><tr><td>FCC</td><td>Oktahedron terpancung</td><td>Si, GaAs, Cu, Al</td></tr><tr><td>BCC</td><td>Dodekahedron rombik</td><td>Fe, W, Na</td></tr><tr><td>Heksagonal</td><td>Prisma segi enam</td><td>ZnO, grafit, Mg</td></tr></table></div>
+Kisi nyata FCC mempunyai kisi balik BCC, dan sebaliknya.
+
+@adegan pita | Struktur pita | Membaca struktur pita sambil berjalan di zona Brillouin | penuh
+Titik kuning di zona sebelah kiri dan garis kuning di grafik kanan adalah titik k yang sama. Seret grafik untuk berjalan sendiri.
+<div>
+<h4>Celah langsung dan tidak langsung</h4>
+GaAs punya puncak pita valensi dan dasar pita konduksi di titik yang sama, yaitu Γ. Cahaya dapat langsung mengangkat elektron. Pada silikon, dasar pita konduksi ada di dekat X, sehingga butuh bantuan getaran kisi.
+</div>
+<div>
+<h4>Interaksi spin–orbit</h4>
+Bagi elektron yang bergerak cepat di dekat inti berat, medan listrik inti terasa sebagai medan magnet yang bekerja pada spinnya. Pita valensi atas di Γ terbelah menjadi $j=3/2$ dan $j=1/2$. Efeknya membesar tajam untuk unsur berat seperti Sn, I, dan Pb.
+</div>
+<div>
+<h4>Peringatan celah pita</h4>
+Celah dari PBE biasanya lebih kecil daripada hasil percobaan karena fungsionalnya tidak punya lompatan potensial saat elektron ditambahkan. Kecenderungan antarbahan lebih dapat dipercaya daripada nilai mutlaknya.
+</div>
+
+@adegan lipat | Pelipatan pita | Sel diperbesar, pita terlipat
+Saat sel diperbesar N kali, zona Brillouin mengecil N kali. Pita yang tersisa di luar digeser masuk, sehingga jumlah pita bertambah.
+$$E_n^\text{super}(k)=E\big(k+m\,\tfrac{2\pi}{Na}\big),\qquad m=0,\dots,N-1$$
+Tidak ada fisika baru. Kristalnya sama, hanya cara memotongnya yang berubah. Itulah sebabnya puncak pita di tepi zona sel kecil bisa muncul di Γ pada supersel.
+Akibat praktisnya: supersel $2\times2\times2$ cukup memakai setengah jumlah titik-k di setiap arah.
+<div class="coba"><p>Pilih N = 2, lalu geser pelipatan pelan-pelan. Energi di tepi zona lama mendarat tepat di Γ.</p></div>
+
+@bagian Parameter komputasi dan artinya
+Setiap angka di berkas masukan mewakili satu pendekatan. Kalau tahu fisikanya, Anda tahu kapan angka itu perlu dinaikkan.
+
+@adegan ecut | Energi potong | ecutwfc: seberapa halus gelombang boleh berkerut
+Orbital disusun dari gelombang datar. Energi potong menentukan gelombang tersingkat yang boleh ikut.
+$$\orb{\psi_{n\vk}}(\vr)=\sum_{\vG}c_{n,\vk+\vG}\,e^{i(\vk+\vG)\cdot\vr}$$
+$$|\vk+\vG|^2\le E_\text{cut}\ \text{(Ry)}$$
+Di ruang balik, batas itu berupa bola. Volumenya tumbuh menurut $E_\text{cut}^{3/2}$, sehingga menggandakan energi potong hampir melipattigakan jumlah gelombang.
+<h4>Mengapa ecutrho lebih besar</h4>
+Kerapatan adalah kuadrat orbital, jadi vektornya bisa dua kali lebih panjang dan energinya empat kali lebih besar. Ultrasoft dan PAW punya muatan tambahan yang tajam di dekat inti, sehingga lazim dipakai 8 sampai 12 kali ecutwfc.
+<div class="coba"><p>Pilih orbital tajam lalu turunkan energi potong. Puncaknya tumpul dan muncul riak palsu di antara atom.</p></div>
+
+@adegan pseudo | Pseudopotensial | Pseudopotensial dan PAW: menyederhanakan daerah dekat inti
+Di dekat inti, orbital valensi berosilasi cepat, padahal ikatan kimia terjadi di luar. Pseudopotensial menghaluskan bagian dalam tanpa mengubah bagian luar.
+Garis ungu pucat adalah orbital semua-elektron dengan simpul-simpulnya. Garis ungu terang adalah versi halus yang bernilai sama di luar $r_c$.
+Orbital halus butuh gelombang datar jauh lebih sedikit. Lihat ekor spektrumnya di kanan.
+<h4>PAW</h4>
+Metode PAW menghitung dengan orbital halus, tetapi menyimpan cara mengembalikannya ke bentuk asli di dekat inti. Kerapatan dekat inti menjadi lebih benar, dengan biaya yang tetap ringan.
+<h4>Aturan pakai</h4>
+Fungsional pseudopotensial harus sama dengan fungsional perhitungan. Untuk spin–orbit diperlukan versi relativistik penuh, biasanya bertanda <code>rel</code> pada nama berkas pslibrary.
+
+@adegan titikk | Titik-k dan smearing | Kisi titik-k dan smearing: menjumlahkan isi zona Brillouin | penuh
+Energi total adalah rata-rata atas seluruh zona Brillouin. Komputer hanya mengambil contoh di beberapa titik.
+<div>
+$$\ene{E}=\frac{1}{\Omega_\text{BZ}}\int_\text{BZ}\ene{\varepsilon}(\vk)\,f(\vk)\,d\vk\;\approx\;\sum_{\vk}w_{\vk}\,\ene{\varepsilon}(\vk)\,f(\vk)$$
+<h4>Logam lebih sulit daripada isolator</h4>
+Pada isolator semua titik terisi penuh, jadi rata-ratanya mulus. Pada logam ada permukaan Fermi: isi berubah mendadak dari dua ke nol, dan kisi kasar salah menebak letak batasnya.
+</div>
+<div>
+<h4>degauss</h4>
+Smearing mengaburkan batas itu supaya hitungan cepat konvergen. Harganya, energi bergeser sedikit dari nilai sebenarnya. Pakai lebar sekecil mungkin yang masih stabil, lazimnya 0,005 sampai 0,02 Ry.
+<h4>Metode tetrahedron</h4>
+Zona dibagi menjadi tetrahedron kecil dan energi diinterpolasi di dalamnya. Cocok untuk rapat keadaan, kurang cocok untuk relaksasi logam.
+</div>
+<div class="coba"><p>Pilih logam tanpa smearing. Galatnya naik turun tidak teratur saat kisi dirapatkan. Naikkan smearing: kurvanya halus, tetapi berhenti di nilai yang salah.</p><p>Kisi genap berpusat Γ memuat titik di tepi dan sudut zona. Kisi ganjil tidak. Ini penting kalau celah pita bahan Anda ada di sana.</p></div>
+
+@adegan relaks | Relaksasi geometri | relax dan vc-relax: menggelinding ke struktur stabil | penuh
+Klik di mana saja pada peta energi untuk memilih struktur awal. Atom digerakkan mengikuti gaya sampai gayanya hampir nol.
+<div>
+$$\ene{\mathbf F_I}=-\frac{\partial \ene{E}}{\partial \vR_I}$$
+<h4>forc_conv_thr dan etot_conv_thr</h4>
+Relaksasi berhenti kalau gaya terbesar dan perubahan energi antarlangkah sudah di bawah ambang. Nilai lazim 10⁻³ Ry/bohr dan 10⁻⁴ Ry.
+</div>
+<div>
+<h4>BFGS dibanding turun curam</h4>
+Turun curam hanya melihat arah gaya. BFGS juga menaksir kelengkungan lembah dari langkah sebelumnya, sehingga butuh langkah lebih sedikit. Setiap langkah berarti satu siklus SCF penuh.
+<h4>vc-relax</h4>
+Bentuk dan volume sel ikut berubah sampai tekanan sisa di bawah press_conv_thr, lazimnya 0,5 kbar.
+</div>
+<div class="coba"><p>Mulai dari tempat berbeda. Anda bisa berakhir di lembah berbeda. Relaksasi mencari minimum terdekat, bukan minimum terdalam.</p></div>
+
+@adegan massa | Massa efektif | Massa efektif: lengkungan pita menjadi massa
+Di dekat puncak dan dasar pita, elektron bergerak seolah partikel bebas dengan massa baru. Makin melengkung pitanya, makin ringan massanya.
+$$\frac{1}{m^*}=\frac{1}{\hbar^2}\frac{d^2\ene{E}}{dk^2},\qquad \ene{E}(k)\approx \ene{E_0}+\frac{\hbar^2k^2}{2m^*}$$
+Titik-titik di grafik adalah nilai eigen model GaAs. Kurva putus-putus adalah parabola hasil pencocokan. Model sederhana ini memberi massa elektron sekitar dua kali nilai percobaan (0,067 $m_0$), jadi pakai angkanya untuk memahami cara hitung, bukan sebagai acuan.
+Dari massa elektron dan hole diperoleh massa tereduksi, lalu perkiraan energi ikat eksiton menurut Wannier–Mott:
+$$\frac1\mu=\frac1{m_e}+\frac1{m_h},\qquad \ene{E_b}=13{,}6\ \text{eV}\cdot\frac{\mu/m_0}{\epsilon_r^2}$$
+<div class="coba"><p>Besarkan jarak antartitik. Pita tidak lagi berbentuk parabola, dan massa hasil pencocokan meleset.</p></div>
+
+@adegan berkas | Berkas masukan | Membaca berkas masukan Quantum ESPRESSO | penuh | berkas
+Pilih satu baris untuk melihat arti fisikanya. Contohnya silikon, tetapi parameternya sama untuk bahan apa pun.
+<div>
+<h4>Urutan perhitungan yang lazim</h4>
+<div class="tabel"><table><tr><th>Tahap</th><th>Yang dicari</th><th>Titik-k</th></tr><tr><td>vc-relax</td><td>Struktur stabil</td><td>Kisi sedang</td></tr><tr><td>scf</td><td>Kerapatan keadaan dasar</td><td>Kisi rapat</td></tr><tr><td>bands</td><td>Energi di sepanjang lintasan</td><td>Garis simetri tinggi</td></tr><tr><td>nscf</td><td>Energi di kisi sangat rapat</td><td>Kisi lebih rapat</td></tr><tr><td>dos.x, projwfc.x</td><td>Rapat keadaan total dan per orbital</td><td>Dari nscf</td></tr></table></div>
+</div>
+<div>
+<h4>Mengapa bands tidak perlu siklus lagi</h4>
+Kerapatan dari scf sudah benar, jadi potensialnya dibekukan. Orbital di titik-k lain cukup diselesaikan sekali. Titik di sepanjang garis tidak mewakili zona secara merata, sehingga tidak boleh dipakai menghitung kerapatan.
+</div>
+<div class="coba"><p>Uji konvergensi dulu, baru percaya hasilnya: naikkan ecutwfc sampai energi per atom berubah kurang dari 1 mRy, lalu lakukan hal yang sama untuk kisi titik-k.</p></div>
