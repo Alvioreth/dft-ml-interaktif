@@ -64,7 +64,16 @@ main > .bagian:first-child { border-top: 3px solid var(--tinta); }
 .definisi.simbol dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2.2rem; border-top: 0; }
 .definisi.simbol dl > div { grid-template-columns: 6.2rem minmax(0, 1fr); gap: .6rem; padding: .35rem 0; }
 .definisi .katex { font-size: 1.05em; }
-.adegan > .inti { margin-top: 2rem; }
+.adegan > .inti { margin: 1.8rem 0 1rem; color: var(--tinta); font-weight: 700; }
+.misal { background: #dff3f8; border-radius: 12px; padding: 1.1rem 1.4rem 1.2rem; margin: 1.2rem 0 1.6rem; max-width: 46rem; }
+.misal h4 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.misal p, .cerita p { margin: 0 0 .95rem; }
+.misal p:last-child { margin-bottom: 0; }
+.cerita { max-width: 46rem; font-size: 1.09rem; line-height: 1.7; }
+.cerita .rumus { margin: .2rem 0 1.1rem; }
+.kamus { margin: 1.6rem 0 0; }
+.kamus summary { cursor: pointer; font-weight: 700; padding: .5rem 0; width: fit-content; }
+.kamus .definisi { margin-top: .6rem; }
 
 .susun { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr); gap: 1.6rem 2.2rem; align-items: start; }
 .susun.penuh { grid-template-columns: minmax(0, 1fr); }

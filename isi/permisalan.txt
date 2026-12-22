@@ -1,0 +1,105 @@
+# Permisalan sehari-hari untuk tiap adegan. Format: "@id", lalu paragraf.
+
+@banyak
+Ada 10 anak bermain di lapangan, dan setiap anak selalu menghindari anak lain. Kalau Anda ingin mencatat semua kemungkinan posisi mereka sekaligus, bukunya akan tebal sekali, karena posisi satu anak bergantung pada posisi sembilan anak lainnya.
+Sekarang bayangkan Anda hanya mencatat seberapa ramai setiap sudut lapangan. Cukup satu lembar peta. Anak-anak itu adalah elektron, buku tebal itu fungsi gelombang, dan peta keramaian itu kerapatan elektron.
+
+@kerapatan
+Anda melihat pasar malam dari atas. Penjualnya tidak kelihatan, hanya kerumunan orangnya. Walaupun begitu, Anda bisa menebak letak penjualnya, karena orang berkumpul di sekitar mereka.
+Elektron adalah pengunjungnya dan inti atom adalah penjualnya. Dengan melihat di mana elektron berkumpul, kita bisa tahu di mana inti berada dan seberapa kuat tarikannya.
+
+@variasi
+Taruh kelereng di dalam mangkuk. Di mana pun Anda melepasnya, kelereng akan berhenti di dasar, karena itu tempat yang paling rendah.
+Alam juga begitu: elektron memilih bentuk yang energinya paling rendah. Letak kelereng adalah bentuk awan elektron, dan tinggi kelereng adalah energinya.
+
+@kohnsham
+Meramal jalan satu orang di tengah kerumunan itu sulit, karena semua orang saling menghindar. Sekarang ubah caranya. Setiap orang diberi peta yang sudah menandai tempat ramai, lalu ia berjalan sendiri mengikuti petanya tanpa perlu memperhatikan orang lain.
+Kalau petanya dibuat dengan benar, keramaian di setiap tempat akan sama persis dengan aslinya. Orang yang berjalan sendiri itu elektron Kohn–Sham, dan petanya adalah potensial.
+
+@scf
+Anda sedang mengatur air pancuran supaya hangatnya pas. Putar kerannya sedikit, rasakan airnya, lalu putar lagi sedikit. Lama-lama suhunya pas dan tidak perlu diputar lagi.
+Kalau kerannya diputar terlalu banyak, airnya jadi kepanasan. Anda memutar balik, sekarang kedinginan. Begitu terus tanpa pernah pas. Di DFT, besarnya putaran keran itu bernama <code>mixing_beta</code>.
+
+@xc
+Anda berjalan di perbukitan sambil menaksir bentuk tanahnya. Cara pertama, Anda hanya melihat tinggi tanah tepat di bawah kaki. Itu LDA. Cara kedua, Anda juga merasakan apakah tanahnya miring. Itu PBE, dan taksirannya biasanya lebih baik.
+Tetapi keduanya tidak bisa melihat gunung di kejauhan. Untuk itu Anda perlu teropong. Itulah tugas koreksi D3.
+
+@bloch
+Di stadion, penonton membuat ombak. Semua orang melakukan gerakan yang sama: berdiri lalu duduk. Bedanya hanya waktunya, karena orang di sebelah berdiri sedikit lebih akhir.
+Kristal juga begitu. Setiap sel punya pola gelombang yang sama, hanya gilirannya berbeda. Angka k memberi tahu seberapa besar beda giliran antara satu sel dan sel di sebelahnya.
+
+@kisibalik
+Di sebuah kota ada banyak sekolah, dan setiap anak masuk ke sekolah yang paling dekat dengan rumahnya. Kalau rumah semua murid satu sekolah diberi warna, terbentuklah satu wilayah. Batasnya selalu tepat di tengah antara dua sekolah.
+Zona Brillouin pertama adalah wilayah seperti itu. Sekolahnya bernama Γ, dan sekolah-sekolah lain adalah titik kisi balik di sekitarnya.
+
+@bz3
+Sebuah kota terlalu luas untuk dijelajahi semuanya. Maka orang naik kereta dan berhenti di stasiun-stasiun penting saja.
+Zona Brillouin adalah kotanya. Titik Γ, X, dan L adalah stasiunnya, dan lintasan-k adalah rel yang menghubungkannya.
+
+@pita
+Sebuah gedung punya lantai bawah yang penuh orang dan lantai atas yang kosong. Di lantai bawah semua kursi terisi, jadi tidak ada yang bisa pindah. Supaya bisa bergerak bebas, seseorang harus naik dulu ke lantai atas. Tinggi tangganya adalah celah pita.
+Kalau tangganya tepat di dekat Anda, tinggal naik. Itu celah langsung. Kalau tangganya di ujung ruangan, Anda harus berjalan dulu ke sana. Itu celah tidak langsung.
+
+@lipat
+Gambarlah sesuatu di selembar kertas, lalu lipat kertasnya menjadi dua. Kertasnya jadi lebih kecil dan gambarnya bertumpuk, tetapi tidak ada gambar yang hilang.
+Kalau sel kristal diperbesar, zona Brillouinnya terlipat seperti kertas itu.
+
+@ecut
+Anda membuat bentuk hati dari balok Lego. Kalau hanya punya balok besar, tepinya kasar. Dengan balok yang lebih kecil, bentuknya jadi halus, tetapi baloknya jauh lebih banyak dan membuatnya lebih lama.
+Balok itu adalah gelombang, dan bentuk hati itu adalah orbital. Energi potong menentukan sekecil apa balok yang boleh dipakai.
+
+@pseudo
+Untuk menyetir mobil, Anda tidak perlu tahu setiap baut di dalam mesin. Yang penting, setir dan pedalnya bekerja seperti seharusnya.
+Bagian dalam atom adalah mesinnya, bagian luarnya setir dan pedalnya. Pseudopotensial menutup mesin yang rumit itu dengan kap yang sederhana, sementara bagian luarnya tetap bekerja sama.
+
+@titikk
+Untuk tahu rasa sepanci sup, Anda tidak perlu menghabiskan semuanya. Cukup cicipi beberapa sendok. Kalau supnya sudah tercampur rata, satu dua sendok sudah cukup. Kalau sebagian asin dan sebagian hambar dengan batas yang tegas, Anda harus mencicipi di banyak tempat.
+Setiap sendok adalah satu titik-k. Isolator seperti sup yang rata, logam seperti sup yang ada batasnya. Smearing seperti mengaduk sedikit di sekitar batas itu.
+
+@relaks
+Anda turun gunung saat berkabut dan tidak bisa melihat jauh. Anda hanya bisa merasakan kemiringan tanah di bawah kaki, lalu melangkah ke arah yang menurun. Kalau tanahnya sudah datar, Anda berhenti.
+Atom juga bergerak seperti itu. Kemiringan tanah adalah gayanya. Tetapi hati-hati: lembah tempat Anda berhenti belum tentu yang paling rendah di gunung itu.
+
+@massa
+Troli belanja yang kosong langsung melaju saat didorong. Troli yang penuh terasa berat dan sulit bergerak.
+Elektron di dalam bahan juga bisa terasa ringan atau berat, tergantung bahannya. Rasa berat inilah yang disebut massa efektif.
+
+@berkas
+Berkas masukan itu seperti resep masakan. Ada daftar bahannya, takarannya, dan cara memasaknya.
+Komputer mengikuti resep itu persis seperti yang ditulis. Kalau takarannya salah, ia tetap memasak, tetapi hasilnya tidak enak. Jadi kita perlu paham arti setiap barisnya.
+
+@biaya
+Ada stoples penuh permen, dan Anda ingin tahu jumlahnya. Cara pertama, hitung satu per satu. Pasti benar, tetapi lama. Cara kedua, tanya orang yang sudah ribuan kali melihat stoples dan tahu jawabannya. Ia bisa menebak dalam sedetik, dan tebakannya hampir tepat.
+DFT adalah cara pertama. Machine learning adalah orang yang sudah terlatih itu, dan ia berlatih dari jawaban DFT.
+
+@gaya
+Letakkan bola di lereng bukit. Bola akan menggelinding ke bawah, dan semakin curam lerengnya, semakin kuat dorongannya.
+Atom juga punya bukit dan lembah, tetapi tingginya adalah energi. Panah merah pada animasi menunjukkan ke mana setiap atom ingin menggelinding.
+
+@ciri
+Anda tetap mengenali wajah teman walaupun fotonya miring atau ia berdiri di tempat lain. Yang Anda ingat bukan letaknya di foto, melainkan cirinya, misalnya jarak antara kedua matanya.
+Komputer harus diajari melakukan hal yang sama. Karena itu susunan atom diubah dulu menjadi ciri yang tidak berubah saat diputar.
+
+@graf
+Gambarlah satu titik untuk setiap anak di kelas, lalu tarik garis antara anak yang duduknya berdekatan. Gambar itu menunjukkan siapa bertetangga dengan siapa.
+Kristal digambar dengan cara yang sama. Titiknya adalah atom, garisnya adalah atom yang berdekatan.
+
+@pesan
+Mainkan bisik berantai. Pada giliran pertama, Anda hanya mendengar kabar dari teman di sebelah. Pada giliran kedua, teman itu sudah mendengar kabar dari teman di sebelahnya, jadi kabar dari yang lebih jauh ikut sampai kepada Anda.
+Atom di dalam model juga saling berkabar seperti itu. Semakin banyak gilirannya, semakin jauh kabar yang sampai.
+
+@latih
+Anda belajar melempar bola ke keranjang. Lemparan pertama meleset. Anda lihat melesetnya ke mana, lalu memperbaiki lemparan berikutnya. Setelah ratusan kali, lemparannya hampir selalu masuk.
+Jaringan saraf belajar persis seperti itu: menebak, melihat selisihnya, lalu memperbaiki diri sedikit.
+
+@laju
+Anda menuruni lembah dengan mata tertutup. Kalau langkahnya terlalu kecil, sampainya lama sekali. Kalau langkahnya terlalu besar, Anda melompati dasar lembah dan mendarat di lereng seberang.
+Panjang langkah yang pas membuat Anda cepat sampai. Dalam machine learning, panjang langkah itu bernama laju belajar.
+
+@relaksasi
+Kamar Anda berantakan. Anda bereskan dulu secara cepat: baju masuk lemari, buku ke rak. Setelah itu baru dirapikan pelan-pelan sampai lurus.
+ML adalah beres-beres cepat itu, dan DFT adalah merapikan sampai teliti. Kalau kamarnya sudah lumayan rapi, pekerjaan yang teliti jadi jauh lebih singkat.
+
+@pilih
+Anda mencari tempat paling rendah di daerah perbukitan yang luas. Kalau hanya menggelindingkan satu kelereng, ia berhenti di cekungan terdekat, dan itu belum tentu yang paling rendah. Jadi sebarkan puluhan kelereng dari banyak tempat, lalu lihat mana yang berhenti paling rendah.
+Setiap kelereng adalah satu struktur awal. ML membuat kita sanggup menggelindingkan banyak kelereng sekaligus.

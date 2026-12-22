@@ -43,6 +43,10 @@ def baca_definisi(teks):
         if sim: h += '<div class="definisi simbol"><h4>Arti simbol</h4><dl>' + "".join(f"<div><dt>{tex(a)}</dt><dd>{tex(b)}</dd></div>" for a, b in sim) + "</dl></div>"
         out[kunci] = (judul, h)
     return out
+def paragraf(s):
+    s = re.sub(r"^\$\$(.+?)\$\$$", lambda m: '<div class="rumus" data-tex="%s"></div>' % html.escape(m[1], quote=True), s.strip(), flags=re.M)
+    return "\n".join(l if (not l.strip() or re.match(r"\s*<(?!b>|i>|code>|span)", l)) else f"<p>{l}</p>" for l in tex(s).splitlines())
+MISAL = {k: paragraf(v) for k, v in re.findall(r"^@(\w+)\n(.+?)(?=^@|\Z)", (A / "isi" / "permisalan.txt").read_text(encoding="utf-8"), flags=re.M | re.S)}
 DEF = baca_definisi((A / "isi" / "definisi.txt").read_text(encoding="utf-8"))
 def adegan(teks):
     """@adegan id | nama pendek | judul | [penuh]  lalu baris inti, lalu isi catatan sampai @adegan/@bagian berikutnya."""
@@ -55,12 +59,10 @@ def adegan(teks):
             out.append(f'<section class="bagian"><div><h2>{kep[8:].strip()}</h2><p>{inti}</p></div></section>\n'); continue
         f = [x.strip() for x in kep[8:].split("|")]
         judul, definisi = DEF[f[0]]
-        isi = re.sub(r"^\$\$(.+?)\$\$$", lambda m: '<div class="rumus" data-tex="%s"></div>' % html.escape(m[1], quote=True), isi, flags=re.M)
-        isi = re.sub(r"\$(.+?)\$", lambda m: '<span data-tex="%s"></span>' % html.escape(m[1], quote=True), isi)
-        inti = re.sub(r"\$(.+?)\$", lambda m: '<span data-tex="%s"></span>' % html.escape(m[1], quote=True), inti)
-        isi = "\n".join(l if (not l.strip() or l.lstrip().startswith("<")) else f"<p>{l}</p>" for l in isi.splitlines())
+        cerita, _, catatan = isi.partition("\n---\n"); assert catatan, f[0]
+        cerita, catatan, inti = paragraf(cerita), paragraf(catatan), tex(inti)
         panggung = '<div class="berkas"><ol></ol><div class="arti" aria-live="polite"></div></div>' if "berkas" in f[3:] else '<div><canvas role="img" aria-label="Animasi: %s"></canvas></div><div class="kendali"></div><p class="baca"></p>' % html.escape(f[2])
-        out.append(f'<section class="adegan" id="{f[0]}" data-nama="{f[1]}"><h3>{judul}</h3>{definisi}<p class="inti">{inti}</p><div class="susun{" penuh" if len(f) > 3 else ""}"><div class="panggung" id="p-{f[0]}">{panggung}</div><div class="catatan">\n{isi}\n</div></div></section>\n')
+        out.append(f'<section class="adegan" id="{f[0]}" data-nama="{f[1]}"><h3>{judul}</h3><div class="misal"><h4>Bayangkan begini</h4>{MISAL[f[0]]}</div><div class="cerita">{cerita}</div><p class="inti">{inti}</p><div class="susun{" penuh" if len(f) > 3 else ""}"><div class="panggung" id="p-{f[0]}">{panggung}</div><div class="catatan">\n{catatan}\n</div></div><details class="kamus"><summary>Definisi dan arti simbol</summary>{definisi}</details></section>\n')
     return "".join(out)
 def halaman(nama, judul, desk, js, badan, kaki, nav=True):
     (A / nama).write_text(KEPALA.format(judul=judul, desk=desk, js=js) + (NAV if nav else "") + badan + KAKI.format(isi=kaki), encoding="utf-8")
@@ -74,11 +76,11 @@ halaman("index.html", "Dari elektron ke bahan: DFT dan machine learning", "Belaj
   + '<a class="pintu" href="ml.html"><canvas id="k-ml" aria-hidden="true"></canvas><div><h2>Machine learning untuk atom</h2><p>Bagaimana jaringan saraf belajar energi dan gaya dari DFT, dari graf kristal sampai relaksasi struktur.</p></div></a></main>',
   KD, nav=False)
 halaman("dft.html", "DFT interaktif: fisika, zona Brillouin, dan parameter", "Animasi interaktif teori fungsional kerapatan: Kohn–Sham, SCF, zona Brillouin, struktur pita, dan arti parameter komputasi.", "dft.js",
-  PEMBUKA.format('<h1>Teori fungsional kerapatan</h1><p>Satu gagasan besar: ganti fungsi gelombang banyak elektron yang mustahil disimpan dengan satu fungsi sederhana, yaitu kerapatan elektron. Warna berikut dipakai konsisten di rumus dan animasi.</p>' + LEGENDA)
+  PEMBUKA.format('<h1>Teori fungsional kerapatan</h1><p>Bagaimana komputer menghitung sifat bahan hanya dari letak atomnya? Kita mulai dari nol, dengan permisalan sehari-hari. Setiap warna selalu punya arti yang sama di rumus dan animasi.</p>' + LEGENDA)
   + "<main>" + adegan((isi / "dft.txt").read_text(encoding="utf-8")) + "</main>",
   KD + '<p>Rujukan: Hohenberg dan Kohn (1964); Kohn dan Sham (1965); Perdew, Burke, dan Ernzerhof (1996); Monkhorst dan Pack (1976); Blöchl (1994); Grimme dkk. (2010). Parameter tight-binding Si dan GaAs dari Vogl, Hjalmarson, dan Dow (1983). Lanjut ke <a href="ml.html">machine learning untuk atom</a>.</p>')
 halaman("ml.html", "Potensial machine learning interaktif", "Animasi interaktif potensial antaratom machine learning: deskriptor, graf kristal, message passing, pelatihan, dan relaksasi.", "ml.js",
-  PEMBUKA.format('<h1>Machine learning untuk atom</h1><p>DFT memberi jawaban yang teliti, tetapi mahal. Jaringan saraf bisa mempelajari peta dari posisi atom ke energi dan gaya, lalu menjawab ribuan kali lebih cepat. Di sini Anda melatih satu jaringan sampai jadi.</p>' + LEGENDA)
+  PEMBUKA.format('<h1>Machine learning untuk atom</h1><p>DFT memberi jawaban yang teliti, tetapi mahal. Machine learning seperti murid yang belajar dari jawaban DFT, lalu bisa menjawab sendiri ribuan kali lebih cepat. Di sini Anda melatih murid itu sampai pintar.</p>' + LEGENDA)
   + "<main>" + adegan((isi / "ml.txt").read_text(encoding="utf-8")) + "</main>",
   KD + '<p>Rujukan: Behler dan Parrinello (2007); Batzner dkk. (2022); Deng dkk. (2023) untuk CHGNet; Bitzek dkk. (2006) untuk FIRE. Kembali ke <a href="dft.html">teori fungsional kerapatan</a>.</p>')
 print("selesai")

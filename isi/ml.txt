@@ -1,92 +1,127 @@
-@bagian Apa yang ingin dipelajari
-Model tidak belajar kimia dari buku. Ia belajar dari ribuan contoh: susunan atom ini energinya sekian, gayanya ke sana.
+@bagian Mengapa memakai machine learning
+DFT teliti, tetapi lambat. Machine learning belajar dari hasil DFT supaya bisa memberi jawaban yang mirip dengan jauh lebih cepat.
 
-@adegan biaya | Mengapa ML | Dua cara menghitung energi, dua cara biayanya tumbuh
-DFT menyelesaikan persamaan kuantum di setiap langkah. Model ML cukup mengalikan matriks. Tambah jumlah atom dan bandingkan jarak yang ditempuh keduanya.
-DFT biasa tumbuh kira-kira sebanding dengan $N^3$, karena semua orbital harus saling tegak lurus. Potensial ML hanya melihat tetangga dekat, jadi biayanya sebanding dengan $N$.
-Waktu di grafik adalah perkiraan orde besaran. Nilai sebenarnya bergantung pada komputer, bahan, dan modelnya.
-<h4>Yang dikorbankan</h4>
-Model ML tidak menghasilkan orbital, pita energi, atau celah pita. Ia hanya memberi energi, gaya, tegangan, dan besaran lain yang memang dilatihkan.
+@adegan biaya | Mengapa ML | Potensial antaratom ML
+Tambah jumlah atom, lalu bandingkan kecepatan kedua batang di bawah.
+Setiap kali DFT dijalankan, komputer harus menyelesaikan persamaan elektron dari awal. Pekerjaannya juga bertambah sangat cepat. Kalau jumlah atomnya dikalikan 2, waktunya menjadi sekitar 8 kali lipat, karena $2^3=8$. Inilah arti tulisan "sebanding dengan $N^3$".
+Machine learning tidak menghitung elektron sama sekali. Ia sudah melihat banyak contoh dari DFT: susunan atom begini energinya sekian, susunan begitu energinya sekian. Dari contoh itu ia menemukan polanya. Saat diberi susunan baru, ia tinggal memakai pola tersebut. Model yang bekerja seperti ini disebut <b>potensial antaratom machine learning</b>.
+Waktunya juga tumbuh lebih pelan. Setiap atom hanya perlu melihat tetangga dekatnya, jadi kalau jumlah atomnya dikalikan 2, waktunya juga hanya menjadi 2 kali.
+Tentu ada yang dikorbankan. Model ini hanya bisa menjawab hal yang pernah dipelajarinya, biasanya energi dan gaya. Karena tidak menghitung elektron, ia tidak bisa memberi pita energi atau celah pita. Untuk itu kita tetap membutuhkan DFT.
+---
+<h4>Yang terlihat di animasi</h4>
+Garis merah adalah waktu DFT, garis kuning waktu ML. Setiap garis datar di grafik mewakili lompatan waktu yang besar, dari detik ke jam sampai tahun. Angkanya perkiraan kasar, bukan hasil pengukuran.
 
-@adegan gaya | Energi dan gaya | Gaya adalah kemiringan permukaan energi
-Seret atom. Panah merah menunjukkan gaya di setiap atom, yang dihitung dari turunan energi total.
+@adegan gaya | Energi dan gaya | Permukaan energi
+Seret atom kuning, lalu tekan Lepaskan.
+Apa sebenarnya yang harus dipelajari model? Jawabannya energi. Untuk setiap susunan atom ada satu nilai energi. Kalau atom digeser sedikit, energinya berubah sedikit. Jadi kita bisa membayangkannya sebagai peta perbukitan: letak di peta adalah susunan atom, dan tinggi tanahnya adalah energi. Peta ini disebut <b>permukaan energi potensial</b>.
+Atom selalu ingin turun ke energi yang lebih rendah. Dorongan untuk turun itulah <b>gaya</b>. Besarnya sama dengan kemiringan tanah, dan arahnya ke bawah:
 $$\ene{E}=\ene{E}(\vR_1,\dots,\vR_N),\qquad \ene{\mathbf F_i}=-\frac{\partial \ene{E}}{\partial \vR_i}$$
-Fungsi $\ene{E}$ ini disebut permukaan energi potensial. DFT menghitungnya titik demi titik. Tugas ML adalah meniru seluruh permukaannya.
-Kalau gaya diperoleh dari turunan energi model, energi pasti kekal saat atom bergerak. Turunannya dihitung otomatis dengan cara yang sama seperti saat melatih jaringan.
-<div class="coba"><p>Dekatkan dua atom sampai hampir berimpit, lalu tekan Lepaskan. Tolakan mendorongnya kembali ke jarak ikatan.</p></div>
+Rumus kiri berarti energi bergantung pada letak semua atom. Rumus kanan berarti gaya pada atom ke-$i$ adalah kemiringan energi saat atom itu digeser. Tanda minus menunjukkan arahnya turun, bukan naik.
+Jadi kalau model sudah tahu peta energinya, gaya bisa diperoleh dari kemiringan peta itu. Tidak perlu diajarkan secara terpisah.
+---
+<h4>Yang terlihat di animasi</h4>
+Panah merah adalah gaya. Garis biru berarti dua atom terikat atau saling menarik, garis merah berarti terlalu dekat sehingga saling mendorong.
+<div class="coba"><p>Dekatkan dua atom sampai hampir berimpit, lalu tekan Lepaskan. Keduanya terdorong kembali ke jarak yang nyaman.</p></div>
 
-@adegan ciri | Deskriptor | Memutar molekul tidak boleh mengubah energinya
-Koordinat mentah berubah saat molekul diputar atau digeser, padahal energinya sama. Maka jaringan diberi masukan yang tidak ikut berubah.
-Jarak antaratom adalah pilihan paling sederhana. Setiap jarak diuraikan menjadi sederet angka lewat fungsi basis berbentuk bukit.
+@adegan ciri | Deskriptor | Deskriptor
+Putar molekulnya dulu, baru setelah itu regangkan.
+Sekarang bagaimana cara memberi tahu komputer susunan atomnya? Cara paling mudah adalah menuliskan koordinat setiap atom. Sayangnya, cara ini bermasalah. Kalau molekul diputar, semua koordinatnya berubah, padahal molekulnya masih sama dan energinya juga sama. Komputer akan mengira itu molekul yang berbeda.
+Maka kita pakai sesuatu yang tidak berubah saat diputar, misalnya jarak antaratom. Kumpulan angka yang menggambarkan keadaan di sekitar sebuah atom ini disebut <b>deskriptor</b>. Sifat tidak berubah saat diputar atau digeser disebut <b>invarian</b>.
+Supaya mudah diolah, jarak-jarak itu dikelompokkan ke dalam batang-batang: ada berapa tetangga di sekitar 1 Å, berapa di sekitar 1,2 Å, dan seterusnya. Rumusnya:
 $$G_k(i)=\sum_{j}e^{-\eta(r_{ij}-R_k)^2}\,f_\text{potong}(r_{ij})$$
-Karena dijumlahkan atas semua tetangga, urutan atom juga tidak berpengaruh. Fungsi potong membuat sumbangan tetangga jauh turun mulus ke nol, supaya gaya tidak melompat.
-<div class="coba"><p>Putar molekul: angka koordinat berubah, batang ciri tetap. Lalu regangkan: barulah batangnya bergerak.</p></div>
+Bacanya: untuk batang ke-$k$, periksa semua tetangga. Tetangga yang jaraknya dekat dengan $R_k$ menyumbang banyak, yang jauh dari $R_k$ hampir tidak menyumbang. Bagian $f_\text{potong}$ membuat pengaruh tetangga memudar perlahan sampai nol. Tanpa itu, gaya akan melompat saat ada atom yang keluar dari jangkauan.
+---
+<h4>Yang terlihat di animasi</h4>
+Angka merah adalah koordinat, batang kuning adalah deskriptor untuk atom 1.
+<div class="coba"><p>Saat molekul diputar, angka merah berubah tetapi batang kuning diam. Saat diregangkan, barulah batang kuning bergerak.</p></div>
 
 @bagian Dari kristal ke jaringan
-Kristal diubah menjadi graf: atom menjadi simpul, kedekatan menjadi garis penghubung.
+Model perlu tahu atom mana yang bertetangga, lalu mengumpulkan informasi dari sekitarnya.
 
-@adegan graf | Graf kristal | Membuat graf dari kristal
-Setiap atom dihubungkan dengan semua atom di dalam radius potong. Geser radiusnya dan lihat jumlah hubungan bertambah.
-Kristal berulang tanpa batas, jadi tetangga boleh berada di sel sebelah. Garis yang keluar dari kotak masuk lagi dari sisi seberang.
-Jarak saja belum cukup: dua susunan bisa punya jarak sama tetapi sudut berbeda. Karena itu banyak model menambahkan sudut ikatan.
-<h4>Contoh: CHGNet</h4>
-CHGNet memakai dua graf. Graf atom mencatat jarak sampai 6 Å. Graf ikatan mencatat sudut antara pasangan ikatan yang lebih pendek dari 3 Å.
+@adegan graf | Graf kristal | Graf kristal
+Geser radius potong, lalu klik atom lain.
+Energi sebuah atom terutama ditentukan oleh atom di dekatnya. Atom yang jauh hampir tidak berpengaruh. Jadi hal pertama yang perlu dicatat adalah siapa bertetangga dengan siapa.
+Catatan itu berbentuk <b>graf</b>, yaitu gambar yang terdiri dari titik dan garis penghubung. Titiknya atom. Dua atom dihubungkan dengan garis kalau jaraknya lebih kecil daripada batas tertentu, yang disebut <b>radius potong</b>. Radius yang lebih besar memberi informasi lebih banyak, tetapi perhitungannya juga lebih lama.
+Bagaimana dengan atom di tepi kotak? Kristal berulang terus ke segala arah, jadi di sebelah kotak ini ada kotak lain yang sama persis. Atom di tepi kanan bertetangga dengan atom di tepi kiri kotak sebelahnya. Seperti permainan ular di ponsel lama: keluar dari sisi kanan, muncul lagi dari sisi kiri.
+---
+<h4>Contoh model: CHGNet</h4>
+Jarak saja kadang belum cukup, karena dua susunan bisa punya jarak yang sama tetapi sudut yang berbeda. Maka CHGNet memakai dua graf. Yang pertama mencatat jarak antaratom sampai 6 Å. Yang kedua mencatat sudut antara ikatan yang lebih pendek dari 3 Å.
+<h4>Yang terlihat di animasi</h4>
+Kotak putus-putus adalah satu sel. Atom pudar di luarnya adalah salinan dari sel yang sama.
 
-@adegan pesan | Message passing | Atom saling berkirim pesan
-Di setiap lapis, tiap atom mengumpulkan informasi dari tetangganya lalu memperbarui dirinya. Klik atom lain untuk memindahkan pusatnya.
+@adegan pesan | Message passing | Message passing
+Ubah jumlah lapis dan perhatikan sejauh mana kabar bisa sampai.
+Setelah tahu siapa tetangganya, setiap atom mulai mengumpulkan informasi. Mula-mula ia hanya tahu dirinya sendiri: "saya atom silikon". Lalu semua tetangga mengirim kabar tentang diri mereka. Atom itu menjumlahkan kabar yang datang dan memperbarui catatannya. Proses ini disebut <b>message passing</b>, artinya saling mengirim pesan.
 $$\orb{h_i^{(t+1)}}=\orb{h_i^{(t)}}+\sum_{j\in\mathcal N(i)}\phi\big(\orb{h_i^{(t)}},\orb{h_j^{(t)}},r_{ij}\big)$$
-Setelah satu lapis, atom mengenal tetangga dekatnya. Setelah dua lapis, ia mengenal tetangga dari tetangganya. Fungsi $\phi$ adalah jaringan saraf kecil yang bobotnya dilatih.
-Di akhir, tiap atom memberi sumbangan energi, lalu semuanya dijumlahkan:
+Bacanya: catatan baru sama dengan catatan lama ditambah semua kabar dari tetangga. Huruf $h$ adalah catatannya, dan $\phi$ adalah jaringan saraf kecil yang menentukan isi kabarnya. Satu putaran kirim kabar disebut satu <b>lapis</b>.
+Pada lapis pertama, kabar datang dari tetangga dekat. Pada lapis kedua, tetangga itu sudah membawa kabar dari tetangga mereka. Jadi jangkauannya bertambah jauh di setiap lapis.
+Setelah semua lapis selesai, setiap atom menyebutkan sumbangan energinya. Energi seluruh kristal adalah jumlahnya:
 $$\ene{E}=\sum_i \ene{E_i}\big(\orb{h_i^{(T)}}\big)$$
-Penjumlahan ini membuat model yang dilatih pada sel kecil bisa dipakai pada sel besar.
+Karena hanya penjumlahan per atom, model yang dilatih pada sel kecil bisa langsung dipakai pada sel besar.
+---
+<h4>Yang terlihat di animasi</h4>
+Titik kuning adalah kabar yang sedang dikirim. Angka pada atom menunjukkan setelah berapa lapis kabarnya sampai ke atom pusat.
+<div class="coba"><p>Klik atom di tepi. Jumlah tetangganya lebih sedikit, jadi kabar yang diterimanya juga lebih sedikit.</p></div>
 
 @bagian Melatih jaringan
-Bobot jaringan awalnya acak. Pelatihan mengubahnya sedikit demi sedikit sampai tebakannya cocok dengan data.
+Pada awalnya, jaringan menebak sembarangan. Di bagian ini kita lihat bagaimana tebakannya menjadi benar.
 
-@adegan latih | Pelatihan | Latih jaringan sungguhan di peramban ini | penuh
-Empat jaringan kecil belajar energi ikatan dua atom. Klik grafik untuk menambah satu data DFT di jarak itu, lalu tekan Latih.
-<div>
+@adegan latih | Pelatihan | Pelatihan jaringan saraf | penuh
+Tekan Latih, lalu klik grafik untuk menambah data DFT di jarak yang Anda pilih.
+<b>Jaringan saraf</b> pada dasarnya adalah rumus panjang dengan banyak tombol putar. Tombol itu disebut <b>bobot</b>. Kalau bobotnya diubah, jawabannya ikut berubah. <b>Melatih</b> berarti mencari putaran bobot yang membuat jawabannya cocok dengan DFT.
+Supaya tahu seberapa salah jawabannya, kita perlu nilai. Nilai itu disebut <b>fungsi rugi</b>:
 $$\mathcal L=w_E\big(\ene{E}-\ene{E^\text{DFT}}\big)^2+w_F\big|\ene{\mathbf F}-\ene{\mathbf F^\text{DFT}}\big|^2$$
-<h4>Data gaya sangat berharga</h4>
-Satu perhitungan DFT memberi satu energi, tetapi memberi $3N$ komponen gaya. Gaya memberi tahu kemiringan kurva, sehingga bentuknya tertangkap dengan data jauh lebih sedikit.
+Bacanya: ambil selisih energi antara model dan DFT, lalu kuadratkan. Lakukan hal yang sama untuk gaya, lalu jumlahkan. Makin besar nilainya, makin salah jawabannya. Kalau nol, jawabannya sama persis dengan DFT. Komputer mengubah bobot sedikit demi sedikit agar nilai ini terus turun.
+Mengapa gaya ikut dilatih? Energi hanya memberi tahu tinggi kurva di satu titik. Gaya memberi tahu kemiringannya. Kalau tinggi dan kemiringannya diketahui, bentuk kurva di sekitar titik itu lebih mudah ditebak. Jadi datanya bisa lebih sedikit.
+---
+<div>
+<h4>Bagaimana tahu model sedang ragu</h4>
+Tanyakan soal yang sama kepada empat murid. Kalau jawabannya sama, kita lebih yakin. Kalau jawabannya berbeda-beda, berarti mereka hanya menebak. Di sini empat jaringan dilatih bersama. Daerah ungu yang melebar menunjukkan tempat jawaban mereka berbeda.
 </div>
 <div>
-<h4>Pita ragu</h4>
-Empat jaringan dimulai dari bobot berbeda. Di tempat yang ada datanya mereka sepakat. Di tempat tanpa data jawabannya berpencar. Lebar pencaran itu menjadi ukuran ketidakpastian.
-<h4>Belajar aktif</h4>
-Hitung DFT hanya di tempat model paling ragu, latih lagi, lalu ulangi. Cara ini menghemat banyak perhitungan.
+<h4>Menambah data di tempat yang tepat</h4>
+Data DFT mahal, jadi jangan ditambah sembarangan. Tambahkan di tempat model paling ragu, latih lagi, lalu ulangi. Cara ini disebut <b>belajar aktif</b>.
 </div>
-<div class="coba"><p>Latih dengan energi saja sampai galatnya berhenti turun. Lalu ganti ke energi dan gaya. Bandingkan bentuk kurvanya di antara titik data.</p><p>Perhatikan sisi kanan yang tidak ada datanya. Tiap jaringan tetap memberi jawaban, padahal jawabannya bisa keliru.</p></div>
+<div class="coba"><p>Latih dengan energi saja, lalu acak ulang bobotnya dan latih dengan energi dan gaya. Bandingkan bentuk kurva di antara titik kuning.</p><p>Lihat sisi kanan yang tidak ada datanya. Model tetap memberi jawaban di sana, padahal belum tentu benar.</p></div>
 
-@adegan laju | Laju belajar | Laju belajar: seberapa jauh melangkah tiap kali
-Melatih berarti menuruni lembah galat. Atur panjang langkahnya dan lihat apakah bola sampai ke dasar.
+@adegan laju | Laju belajar | Laju belajar
+Ubah laju belajarnya dan lihat apakah bola sampai ke dasar lembah.
+Tadi kita bilang bobot diubah sedikit demi sedikit. Sedikit itu seberapa? Dan ke arah mana?
+Arahnya ditentukan oleh <b>gradien</b>, yaitu petunjuk ke mana galat naik paling cepat. Kita ingin galatnya turun, jadi kita melangkah ke arah sebaliknya. Cara ini disebut <b>penurunan gradien</b>:
 $$\theta\leftarrow\theta-\eta\,\nabla_\theta\mathcal L$$
-Terlalu kecil: arahnya benar, tetapi lama sekali. Terlalu besar: bola memantul melintasi lembah, bahkan terlempar keluar.
-Pilihan momentum mengingat arah langkah sebelumnya, sehingga ayunan melintang teredam. Metode Adam, yang dipakai adegan sebelumnya, menggabungkan momentum dengan panjang langkah yang berbeda untuk tiap bobot.
-Rumusnya mirip relaksasi struktur. Bedanya, yang digeser di sini adalah bobot jaringan, bukan posisi atom.
+Bacanya: bobot baru sama dengan bobot lama dikurangi langkah sepanjang $\eta$ kali kemiringan. Angka $\eta$ inilah <b>laju belajar</b>. Kalau terlalu kecil, arahnya benar tetapi lama sampainya. Kalau terlalu besar, langkahnya melompati dasar lembah, bahkan bisa terlempar keluar.
+Ada cara supaya lebih lancar, yaitu <b>momentum</b>. Seperti bola berat yang menggelinding, langkah sekarang ikut terbawa langkah sebelumnya. Goyangan ke kiri dan kanan saling menghapus, sedangkan gerak ke arah dasar semakin lancar. Metode <b>Adam</b> yang dipakai pada pelatihan tadi menggabungkan momentum dengan panjang langkah yang diatur sendiri untuk setiap bobot.
+---
+<h4>Yang terlihat di animasi</h4>
+Garis melingkar adalah ketinggian yang sama, seperti di peta gunung. Titik kuning adalah langkah-langkahnya.
+<div class="coba"><p>Pasang 0,01, lalu 0,12, lalu 0,45. Anda akan melihat yang terlalu lambat, yang pas, dan yang terlempar.</p></div>
 
 @bagian Memakai model
-Setelah terlatih, model menggantikan DFT pada pekerjaan yang butuh ribuan evaluasi gaya.
+Modelnya sudah pintar. Sekarang kita suruh ia bekerja.
 
-@adegan relaksasi | Relaksasi cepat | Merapikan struktur sebelum diserahkan ke DFT
-Tekan Acak untuk merusak posisi atom, lalu Relaksasi. Atom bergerak mengikuti gaya sampai gaya terbesar di bawah fmax.
-Algoritma FIRE memperlakukan atom seperti bola yang menggelinding. Selama bergerak searah gaya, langkahnya dipercepat. Begitu menanjak, ia direm.
-<h4>fmax</h4>
-Ambang gaya terbesar untuk berhenti, biasanya 0,05 sampai 0,1 eV/Å untuk tahap awal. Tidak perlu terlalu ketat, sebab hasilnya masih akan dirapikan oleh DFT.
-<h4>Mengapa tetap perlu DFT</h4>
-Posisi hasil ML sudah dekat, tetapi galatnya masih lebih besar daripada DFT. Memulai DFT dari struktur ini memangkas banyak langkah relaksasi.
+@adegan relaksasi | Relaksasi cepat | Relaksasi dengan ML
+Tekan Acak untuk membuat berantakan, lalu tekan Relaksasi.
+Pekerjaan yang paling cocok untuk model ini adalah merapikan struktur. Atom digeser mengikuti gayanya, dihitung lagi gayanya, lalu digeser lagi, sampai gayanya hampir nol. Proses ini disebut <b>relaksasi</b>. Biasanya perlu puluhan sampai ratusan langkah. Dengan DFT, setiap langkah bisa memakan waktu lama. Dengan ML, setiap langkah hanya sebentar.
+Kapan berhenti? Saat gaya terbesar di antara semua atom sudah lebih kecil daripada batas yang kita pilih. Batas itu disebut <b>fmax</b>. Untuk tahap awal, 0,05 sampai 0,1 eV/Å sudah cukup.
+Cara menggesernya di sini bernama <b>FIRE</b>. Bayangkan atom sebagai papan luncur. Selama jalannya menurun, papan dibiarkan makin cepat. Begitu mulai menanjak, papan langsung direm, lalu mulai meluncur lagi ke arah turun yang baru.
+Hasil ML belum setepat DFT, jadi strukturnya tetap dirapikan sekali lagi dengan DFT. Tetapi karena sudah hampir rapi, DFT hanya perlu sedikit langkah.
+---
+<h4>Yang terlihat di animasi</h4>
+Panah merah adalah gaya pada setiap atom. Lingkaran putus-putus menandai susunan rapi yang dipakai sebelum atomnya diacak. Grafik kanan menunjukkan energi dan gaya terbesar yang terus turun.
+<div class="coba"><p>Kecilkan fmax, lalu ulangi. Hasilnya lebih rapi, tetapi langkahnya lebih banyak.</p></div>
 
-@adegan pilih | Mencari struktur | Coba banyak titik awal, serahkan yang terbaik ke DFT | penuh
-Satu relaksasi hanya menemukan lembah terdekat. Dengan ML yang murah, puluhan titik awal bisa dicoba sekaligus.
+@adegan pilih | Mencari struktur | Mencari struktur terbaik | penuh
+Ubah jumlah struktur awal dan jumlah kandidat yang diperiksa dengan DFT.
+Relaksasi punya satu kelemahan: atom hanya turun ke lembah terdekat, yang disebut <b>minimum lokal</b>. Padahal yang kita cari adalah lembah paling dalam di seluruh peta, yaitu <b>minimum global</b>. Kalau titik awalnya kurang beruntung, kita berhenti di lembah yang salah.
+Jalan keluarnya sederhana: mulai dari banyak titik awal yang berbeda. Dengan DFT ini terlalu mahal. Dengan ML, puluhan struktur bisa direlaksasi dalam waktu singkat. Setelah itu hasilnya diurutkan dari energi terendah.
+Lalu, apakah juara pertama langsung dipakai? Belum tentu. ML masih bisa salah sedikit, dan selisih energi antarstruktur sering kali lebih kecil daripada kesalahan itu. Juara kedua menurut ML bisa saja ternyata juara pertama menurut DFT. Karena itu beberapa struktur teratas diperiksa ulang dengan DFT, baru dipilih pemenangnya.
+---
 <div>
-<h4>Alurnya</h4>
-<ol><li>Bangkitkan banyak struktur awal secara acak.</li><li>Relaksasi semuanya dengan ML.</li><li>Urutkan menurut energi, buang yang kembar.</li><li>Relaksasi beberapa yang terbaik dengan DFT.</li></ol>
+<h4>Ringkasan langkah</h4>
+<ol><li>Buat banyak struktur awal secara acak.</li><li>Rapikan semuanya dengan ML.</li><li>Urutkan menurut energi dan buang yang kembar.</li><li>Periksa beberapa yang teratas dengan DFT.</li></ol>
 </div>
 <div>
-<h4>Mengapa tidak ambil satu saja</h4>
-Selisih energi antarkandidat sering lebih kecil daripada galat model. Urutannya bisa tertukar setelah dihitung dengan DFT, jadi beberapa kandidat perlu diperiksa. Selisih ML dan DFT di adegan ini dibuat sebagai contoh. Coba periksa satu kandidat saja.
+<h4>Kapan ML boleh dipercaya</h4>
+Murid yang belajar perkalian akan kesulitan kalau ujiannya pembagian. Model juga begitu. Ia bagus untuk susunan yang mirip contoh latihannya, tetapi hasilnya harus dicek dengan DFT kalau unsur atau ikatannya jarang ia lihat.
 </div>
-<div>
-<h4>Kapan boleh percaya</h4>
-Model andal untuk susunan yang mirip data latihnya. Unsur, ikatan, atau tekanan yang jarang muncul di data latih harus selalu diperiksa ulang dengan DFT.
-</div>
+<div class="coba"><p>Periksa satu kandidat saja. Yang terpilih struktur A, padahal B ternyata lebih baik. Naikkan menjadi dua, dan B ditemukan. Selisih ML dan DFT di sini dibuat sebagai contoh.</p></div>
