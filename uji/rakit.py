@@ -27,6 +27,21 @@ KAKI = """<footer class="kaki"><div>{isi}</div></footer>
 </body>
 </html>
 """
+def tex(s): return re.sub(r"\$(.+?)\$", lambda m: '<span data-tex="%s"></span>' % html.escape(m[1], quote=True), s)
+def baca_definisi(teks):
+    """Hasil: {id: (judul, kotak definisi dan arti simbol)}"""
+    out = {}
+    for blok in re.split(r"^(?=@)", teks, flags=re.M)[1:]:
+        kep, *baris = [b.strip() for b in blok.splitlines() if b.strip()]
+        kunci, judul = [x.strip() for x in kep[1:].split("|")]
+        sim = [b.split(" : ", 1) for b in baris if b.startswith("$")]
+        d = [b.split(" = ", 1) for b in baris if not b.startswith("$")]
+        assert all(len(x) == 2 for x in sim + d), kunci
+        h = '<div class="definisi"><h4>Definisi</h4><dl>' + "".join(f"<div><dt><dfn>{a}</dfn></dt><dd>{tex(b)}</dd></div>" for a, b in d) + "</dl></div>"
+        if sim: h += '<div class="definisi simbol"><h4>Arti simbol</h4><dl>' + "".join(f"<div><dt>{tex(a)}</dt><dd>{tex(b)}</dd></div>" for a, b in sim) + "</dl></div>"
+        out[kunci] = (judul, h)
+    return out
+DEF = baca_definisi((A / "isi" / "definisi.txt").read_text(encoding="utf-8"))
 def adegan(teks):
     """@adegan id | nama pendek | judul | [penuh]  lalu baris inti, lalu isi catatan sampai @adegan/@bagian berikutnya."""
     out = []
@@ -37,12 +52,13 @@ def adegan(teks):
         if kep.startswith("@bagian"):
             out.append(f'<section class="bagian"><div><h2>{kep[8:].strip()}</h2><p>{inti}</p></div></section>\n'); continue
         f = [x.strip() for x in kep[8:].split("|")]
+        judul, definisi = DEF[f[0]]
         isi = re.sub(r"^\$\$(.+?)\$\$$", lambda m: '<div class="rumus" data-tex="%s"></div>' % html.escape(m[1], quote=True), isi, flags=re.M)
         isi = re.sub(r"\$(.+?)\$", lambda m: '<span data-tex="%s"></span>' % html.escape(m[1], quote=True), isi)
         inti = re.sub(r"\$(.+?)\$", lambda m: '<span data-tex="%s"></span>' % html.escape(m[1], quote=True), inti)
         isi = "\n".join(l if (not l.strip() or l.lstrip().startswith("<")) else f"<p>{l}</p>" for l in isi.splitlines())
         panggung = '<div class="berkas"><ol></ol><div class="arti" aria-live="polite"></div></div>' if "berkas" in f[3:] else '<div><canvas role="img" aria-label="Animasi: %s"></canvas></div><div class="kendali"></div><p class="baca"></p>' % html.escape(f[2])
-        out.append(f'<section class="adegan" id="{f[0]}" data-nama="{f[1]}"><h3>{f[2]}</h3><p class="inti">{inti}</p><div class="susun{" penuh" if len(f) > 3 else ""}"><div class="panggung" id="p-{f[0]}">{panggung}</div><div class="catatan">\n{isi}\n</div></div></section>\n')
+        out.append(f'<section class="adegan" id="{f[0]}" data-nama="{f[1]}"><h3>{judul}</h3>{definisi}<p class="inti">{inti}</p><div class="susun{" penuh" if len(f) > 3 else ""}"><div class="panggung" id="p-{f[0]}">{panggung}</div><div class="catatan">\n{isi}\n</div></div></section>\n')
     return "".join(out)
 def halaman(nama, judul, desk, js, badan, kaki, nav=True):
     (A / nama).write_text(KEPALA.format(judul=judul, desk=desk, js=js) + (NAV if nav else "") + badan + KAKI.format(isi=kaki), encoding="utf-8")

@@ -11,7 +11,7 @@ Buka `index.html` di peramban. Rumus dan huruf dimuat dari internet.
 
 ## Mengubah isi
 
-Teks ada di `isi/dft.txt` dan `isi/ml.txt`. Setelah mengubahnya:
+Teks ada di `isi/dft.txt` dan `isi/ml.txt`. Judul adegan, definisi, dan arti simbol ada di `isi/definisi.txt`. Setelah mengubahnya:
 
     python uji/rakit.py          # menyusun ulang halaman HTML
     node uji/uji_fisika.js       # menguji mesin fisika

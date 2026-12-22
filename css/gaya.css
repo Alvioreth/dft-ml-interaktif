@@ -53,6 +53,19 @@ main > .bagian:first-child { border-top: 3px solid var(--tinta); }
 .adegan:last-of-type { padding-bottom: 5rem; }
 .adegan > h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 800; margin: 0 0 .5rem; max-width: 46rem; text-wrap: balance; }
 .adegan > .inti { font-size: 1.12rem; max-width: 46rem; margin: 0 0 1.5rem; color: var(--teks-2); }
+/* Definisi baku, dibaca sebelum animasi */
+.definisi { max-width: 62rem; margin: 1.1rem 0 1.5rem; }
+.definisi h4 { font-size: 1.05rem; margin: 0 0 .3rem; }
+.definisi dl { margin: 0; border-top: 2px solid var(--tinta); }
+.definisi dl > div { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: .1rem 1.6rem; padding: .6rem 0; border-bottom: 1px solid var(--garis); }
+.definisi dt { font-weight: 700; line-height: 1.45; }
+.definisi dfn { font-style: normal; }
+.definisi dd { margin: 0; max-width: 44rem; }
+.definisi.simbol dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2.2rem; border-top: 0; }
+.definisi.simbol dl > div { grid-template-columns: 6.2rem minmax(0, 1fr); gap: .6rem; padding: .35rem 0; }
+.definisi .katex { font-size: 1.05em; }
+.adegan > .inti { margin-top: 2rem; }
+
 .susun { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr); gap: 1.6rem 2.2rem; align-items: start; }
 .susun.penuh { grid-template-columns: minmax(0, 1fr); }
 .susun.penuh .catatan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 2.2rem; }
@@ -127,3 +140,5 @@ td:first-child { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 @media (max-width: 640px) { .rumus .katex { font-size: .92em; } }
+
+@media (max-width: 44rem) { .definisi dl > div { grid-template-columns: minmax(0, 1fr); } .definisi.simbol dl > div { grid-template-columns: 6.2rem minmax(0, 1fr); } .definisi dd { overflow-x: auto; overflow-y: hidden; } }

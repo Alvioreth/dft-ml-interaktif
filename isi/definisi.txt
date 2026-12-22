@@ -1,0 +1,244 @@
+# Format: "@id | Judul", lalu "Istilah = definisi", lalu "$simbol$ : arti".
+
+@banyak | Persamaan Schrödinger banyak elektron
+Hamiltonian elektronik = Operator energi total elektron, yaitu jumlah energi kinetik elektron, tarikan inti terhadap elektron, dan tolakan antarelektron. Inti dianggap diam (pendekatan Born–Oppenheimer).
+Fungsi gelombang banyak elektron = Fungsi eigen Hamiltonian elektronik yang bergantung pada posisi semua elektron sekaligus dan berganti tanda bila dua elektron ditukar. Kuadrat besarnya adalah rapat peluang menemukan elektron pada susunan posisi itu.
+Keadaan dasar = Keadaan dengan nilai eigen energi paling rendah.
+Kerapatan elektron = Jumlah elektron per satuan volume di titik $\vr$, yaitu $n(\vr)=N\int|\Psi(\vr,\vr_2,\dots,\vr_N)|^2\,d\vr_2\cdots d\vr_N$. Integralnya ke seluruh ruang sama dengan $N$.
+$\hat H$ : Hamiltonian elektronik
+$\Psi$ : fungsi gelombang banyak elektron (spin tidak dituliskan)
+$E$ : energi total elektron
+$\vr_i$ : posisi elektron ke-i
+$N$ : jumlah elektron
+
+@kerapatan | Teorema pertama Hohenberg–Kohn
+Teori fungsional kerapatan (DFT) = Teori yang menyatakan energi keadaan dasar sistem banyak elektron sebagai fungsional dari kerapatan elektronnya.
+Fungsional = Aturan yang memetakan sebuah fungsi ke satu bilangan. Contohnya $E[n]$: masukannya fungsi $n(\vr)$, keluarannya satu nilai energi.
+Potensial eksternal = Energi potensial elektron yang berasal dari luar sistem elektron. Dalam bahan, sumbernya adalah inti atom.
+Teorema pertama Hohenberg–Kohn = Potensial eksternal ditentukan secara unik oleh kerapatan keadaan dasar, kecuali tambahan konstanta. Akibatnya, Hamiltonian dan semua sifat sistem juga ditentukan oleh kerapatan itu.
+$n(\vr)$ : kerapatan elektron keadaan dasar
+$v_\text{ext}(\vr)$ : potensial eksternal
+
+@variasi | Teorema kedua Hohenberg–Kohn dan prinsip variasi
+Prinsip variasi = Nilai harap energi dari sembarang fungsi gelombang ternormalisasi tidak pernah lebih rendah daripada energi keadaan dasar.
+Teorema kedua Hohenberg–Kohn = Fungsional energi $E[n]$ mencapai nilai minimumnya, yaitu energi keadaan dasar, tepat ketika $n$ adalah kerapatan keadaan dasar.
+Fungsional universal = Bagian $E[n]$ yang memuat energi kinetik dan interaksi antarelektron. Bentuknya sama untuk semua sistem elektron: $E[n]=F[n]+\int v_\text{ext}(\vr)\,n(\vr)\,d\vr$.
+$E_0$ : energi keadaan dasar
+$E[n]$ : fungsional energi total
+$F[n]$ : fungsional universal
+$\alpha$ : parameter lebar kerapatan tebakan (makin besar makin sempit)
+
+@kohnsham | Persamaan Kohn–Sham
+Sistem Kohn–Sham = Sistem khayal berisi elektron tanpa interaksi yang kerapatan keadaan dasarnya sama dengan kerapatan sistem sebenarnya.
+Orbital Kohn–Sham = Fungsi gelombang satu elektron yang menjadi penyelesaian persamaan Kohn–Sham. Kerapatan diperoleh dari $n(\vr)=\sum_i f_i|\psi_i(\vr)|^2$.
+Potensial Hartree = Potensial listrik klasik yang ditimbulkan seluruh kerapatan elektron, $v_\text{H}(\vr)=\int\frac{n(\vr')}{|\vr-\vr'|}\,d\vr'$.
+Energi pertukaran–korelasi = Selisih antara fungsional universal dan jumlah energi kinetik tanpa interaksi serta energi Hartree, $E_\text{xc}[n]=F[n]-T_s[n]-E_\text{H}[n]$.
+Potensial pertukaran–korelasi = Turunan fungsional energi pertukaran–korelasi terhadap kerapatan, $v_\text{xc}(\vr)=\delta E_\text{xc}/\delta n(\vr)$.
+$\psi_i$ : orbital Kohn–Sham ke-i
+$\varepsilon_i$ : nilai eigen orbital ke-i
+$f_i$ : jumlah elektron di orbital ke-i
+$T_s$ : energi kinetik elektron tanpa interaksi
+$E_\text{ext}$ : energi elektron dalam potensial eksternal
+$E_\text{H}$ : energi Hartree
+$E_\text{xc}$ : energi pertukaran–korelasi
+$E_\text{inti}$ : energi tolakan antarinti
+
+@scf | Siklus medan swakonsisten (SCF)
+Swakonsisten = Keadaan ketika kerapatan yang dipakai membentuk potensial sama dengan kerapatan yang dihasilkan orbital dari potensial tersebut.
+Siklus SCF = Prosedur berulang untuk mencapai keadaan swakonsisten: kerapatan, potensial, orbital, kerapatan baru, lalu kembali ke awal.
+Pencampuran kerapatan = Pembentukan kerapatan masukan berikutnya dari gabungan kerapatan masukan dan keluaran iterasi sebelumnya.
+Konvergen = Keadaan ketika galat swakonsisten sudah lebih kecil daripada ambang yang ditetapkan.
+$n_\text{masuk}^{(i)}$ : kerapatan masukan pada iterasi ke-i
+$n_\text{keluar}^{(i)}$ : kerapatan keluaran pada iterasi ke-i
+$\beta$ : bobot pencampuran, <code>mixing_beta</code>
+
+@xc | Fungsional pertukaran–korelasi
+Pertukaran = Penurunan energi karena fungsi gelombang harus antisimetris, sehingga elektron berspin sama cenderung saling menjauh.
+Korelasi = Sisa energi interaksi yang tidak tercakup dalam energi Hartree dan pertukaran. Asalnya dari gerak elektron yang saling memengaruhi.
+LDA (local density approximation) = Pendekatan yang memakai energi pertukaran–korelasi gas elektron homogen pada kerapatan setempat di setiap titik.
+GGA (generalized gradient approximation) = Pendekatan yang bergantung pada kerapatan dan gradien kerapatan setempat. PBE adalah salah satu bentuk GGA.
+Fungsional hibrida = Fungsional yang mengganti sebagian pertukaran pendekatan dengan pertukaran eksak dari orbital. HSE06 adalah contohnya.
+Koreksi dispersi D3 = Suku energi tambahan yang mewakili gaya tarik van der Waals jarak jauh antaratom.
+$E_x^\text{PBE}$ : energi pertukaran PBE
+$\varepsilon_x^\text{hom}$ : energi pertukaran per elektron gas homogen
+$F_x(s)$ : faktor peningkat pertukaran
+$s$ : gradien kerapatan tereduksi, tanpa satuan
+$k_F$ : bilangan gelombang Fermi setempat, $(3\pi^2n)^{1/3}$
+
+@bloch | Teorema Bloch
+Kisi Bravais = Himpunan titik $\vR=n_1\va_1+n_2\va_2+n_3\va_3$ dengan $n_i$ bilangan bulat, sehingga lingkungan setiap titik identik.
+Sel primitif = Volume terkecil yang mengisi seluruh ruang tanpa celah dan tanpa tumpang tindih bila digeser oleh semua vektor kisi.
+Teorema Bloch = Fungsi eigen elektron dalam potensial yang berulang menurut kisi dapat ditulis sebagai gelombang datar dikalikan fungsi yang berulang menurut kisi yang sama.
+Vektor gelombang kristal = Bilangan kuantum $\vk$ yang menentukan perubahan fase antarsel: $\psi_{n\vk}(\vr+\vR)=e^{i\vk\cdot\vR}\,\psi_{n\vk}(\vr)$.
+$\psi_{n\vk}$ : orbital Bloch pada pita n dan vektor gelombang k
+$u_{n\vk}$ : bagian yang berulang di setiap sel
+$\vR$ : vektor kisi
+$a$ : panjang sel (konstanta kisi)
+
+@kisibalik | Kisi balik dan zona Brillouin
+Kisi balik = Himpunan semua vektor $\vG$ yang memenuhi $e^{i\vG\cdot\vR}=1$ untuk setiap vektor kisi $\vR$.
+Sel Wigner–Seitz = Daerah berisi semua titik yang lebih dekat ke satu titik kisi daripada ke titik kisi lain.
+Zona Brillouin pertama = Sel Wigner–Seitz dari kisi balik yang berpusat di $\vG=0$. Dengan kata lain, himpunan semua $\vk$ yang lebih dekat ke $\Gamma$ daripada ke titik kisi balik lain.
+Bidang Bragg = Bidang yang tegak lurus vektor $\vG$ dan memotongnya tepat di tengah. Bidang inilah yang menjadi batas zona.
+Zona Brillouin ke-n = Himpunan titik $\vk$ yang dicapai dari $\Gamma$ dengan melewati tepat $n-1$ bidang Bragg.
+$\va_i$ : vektor kisi nyata, satuan panjang
+$\vb_j$ : vektor kisi balik, satuan 1/panjang
+$\vG$ : vektor kisi balik sembarang
+$\delta_{ij}$ : bernilai 1 bila i = j, selain itu 0
+$\Gamma$ : pusat zona, $\vk=0$
+
+@bz3 | Titik simetri tinggi dan lintasan-k
+Titik simetri tinggi = Titik $\vk$ yang dibiarkan tetap oleh lebih banyak operasi simetri kristal daripada titik di sekitarnya, dengan perbedaan sebesar vektor kisi balik dianggap sama.
+Lintasan-k = Rangkaian garis lurus penghubung titik-titik simetri tinggi yang dipakai untuk menggambar struktur pita.
+Zona Brillouin tak tereduksi = Bagian terkecil zona pertama yang, setelah dikenai semua operasi simetri, menghasilkan seluruh zona.
+
+@pita | Struktur pita dan celah pita
+Struktur pita = Hubungan antara energi eigen elektron $\varepsilon_n(\vk)$ dan vektor gelombang $\vk$ untuk setiap indeks pita $n$.
+Pita valensi dan pita konduksi = Pita valensi adalah pita yang terisi penuh pada suhu nol. Pita konduksi adalah pita kosong di atasnya.
+VBM dan CBM = VBM adalah energi tertinggi pita valensi. CBM adalah energi terendah pita konduksi.
+Celah pita = Selisih energi $E_g=\varepsilon_\text{CBM}-\varepsilon_\text{VBM}$.
+Celah langsung = Celah pita dengan VBM dan CBM pada $\vk$ yang sama. Bila $\vk$ keduanya berbeda, celahnya disebut tidak langsung.
+Interaksi spin–orbit = Gandengan antara spin elektron dan gerak orbitalnya dalam medan listrik inti. Ini efek relativistik.
+
+@lipat | Supersel dan pelipatan pita
+Supersel = Sel yang tersusun dari beberapa sel primitif, tetapi tetap menggambarkan kristal yang sama.
+Pelipatan pita = Pemetaan keadaan dari zona Brillouin sel primitif ke zona supersel yang lebih kecil, dengan menggeser $\vk$ sebesar vektor kisi balik supersel.
+$N$ : faktor perbesaran sel
+$m$ : nomor lipatan
+$a$ : panjang sel primitif
+
+@ecut | Basis gelombang datar dan energi potong
+Gelombang datar = Fungsi $e^{i(\vk+\vG)\cdot\vr}$, yaitu gelombang dengan panjang gelombang $2\pi/|\vk+\vG|$.
+Himpunan basis = Kumpulan fungsi yang dijumlahkan dengan koefisien tertentu untuk menyusun orbital.
+Energi potong orbital (ecutwfc) = Energi kinetik terbesar gelombang datar yang disertakan dalam basis orbital.
+Energi potong kerapatan (ecutrho) = Energi kinetik terbesar gelombang datar yang dipakai untuk menyusun kerapatan dan potensial.
+$c_{n,\vk+\vG}$ : koefisien gelombang datar
+$\vG$ : vektor kisi balik
+$E_\text{cut}$ : energi potong, 1 Ry = 13,606 eV
+
+@pseudo | Pseudopotensial dan PAW
+Elektron inti dan elektron valensi = Elektron inti menempati kulit dalam dan hampir tidak ikut berikatan. Elektron valensi menempati kulit luar dan membentuk ikatan.
+Pseudopotensial = Potensial pengganti yang mewakili inti beserta elektron intinya, sehingga hanya elektron valensi yang dihitung.
+Orbital semu = Orbital valensi yang dibuat halus di dalam jari-jari potong dan sama dengan orbital semua-elektron di luarnya.
+Jari-jari potong = Jarak dari inti tempat orbital semu mulai berimpit dengan orbital semua-elektron.
+PAW (projector augmented wave) = Metode yang menghubungkan orbital semu dengan orbital semua-elektron lewat transformasi linear, sehingga orbital aslinya dapat dipulihkan di dekat inti.
+$r_c$ : jari-jari potong, satuan bohr
+
+@titikk | Pencuplikan titik-k dan smearing
+Titik-k = Nilai $\vk$ tertentu di zona Brillouin tempat persamaan Kohn–Sham diselesaikan.
+Kisi Monkhorst–Pack = Kumpulan titik-k berjarak seragam di zona Brillouin, ditulis $n_1\times n_2\times n_3$.
+Energi Fermi = Energi yang membatasi keadaan terisi dan keadaan kosong pada suhu nol. Pada logam, batas itu di ruang-k disebut permukaan Fermi.
+Smearing = Penggantian fungsi tangga okupasi dengan fungsi yang turun mulus di sekitar energi Fermi.
+degauss = Lebar energi fungsi smearing, dalam Ry.
+$\Omega_\text{BZ}$ : volume zona Brillouin
+$\varepsilon(\vk)$ : energi elektron pada titik k
+$f(\vk)$ : okupasi, yaitu jumlah elektron di keadaan itu
+$w_{\vk}$ : bobot titik-k, jumlah seluruhnya 1
+
+@relaks | Relaksasi geometri
+Relaksasi geometri = Pencarian posisi atom yang meminimumkan energi total secara lokal, sehingga gaya pada setiap atom mendekati nol.
+Gaya pada atom = Negatif turunan energi total terhadap posisi atom. Pada keadaan dasar, nilainya dihitung dengan teorema Hellmann–Feynman.
+relax = Perhitungan yang mengubah posisi atom dengan sel tetap.
+vc-relax = Perhitungan yang mengubah posisi atom beserta bentuk dan volume sel.
+BFGS = Algoritma optimasi yang menaksir turunan kedua energi dari perubahan gaya pada langkah-langkah sebelumnya.
+$\mathbf F_I$ : gaya pada atom ke-I
+$\vR_I$ : posisi atom ke-I
+$E$ : energi total
+
+@massa | Massa efektif
+Massa efektif = Massa yang membuat elektron di dekat ujung pita memenuhi hubungan energi partikel bebas. Nilainya berbanding terbalik dengan turunan kedua pita terhadap $k$.
+Hole = Keadaan kosong di pita valensi yang berperilaku seperti partikel bermuatan positif.
+Massa tereduksi = Massa tunggal yang mewakili gerak relatif elektron dan hole.
+Eksiton = Pasangan elektron dan hole yang terikat oleh gaya tarik Coulomb.
+Energi ikat eksiton = Energi yang diperlukan untuk memisahkan eksiton menjadi elektron dan hole bebas.
+$m^*$ : massa efektif
+$\hbar$ : tetapan Planck tereduksi
+$m_e,\ m_h$ : massa efektif elektron dan hole
+$\mu$ : massa tereduksi
+$m_0$ : massa elektron bebas
+$\epsilon_r$ : permitivitas relatif bahan
+$E_b$ : energi ikat eksiton
+
+@berkas | Berkas masukan Quantum ESPRESSO
+Namelist = Kelompok parameter yang diawali tanda & dan ditutup garis miring, misalnya <code>&amp;SYSTEM</code>.
+Kartu = Bagian setelah namelist yang memuat data berbentuk daftar, misalnya <code>ATOMIC_POSITIONS</code> dan <code>K_POINTS</code>.
+scf = Perhitungan swakonsisten untuk memperoleh kerapatan dan energi keadaan dasar.
+nscf dan bands = Perhitungan orbital dengan potensial tetap dari hasil scf. nscf memakai kisi titik-k, sedangkan bands memakai lintasan-k.
+
+@biaya | Potensial antaratom machine learning
+Machine learning = Metode yang menentukan parameter sebuah fungsi dari data contoh, bukan dari aturan yang ditulis langsung.
+Potensial antaratom machine learning = Fungsi berparameter yang memetakan jenis dan posisi atom ke energi total dan gaya, dengan parameter yang dilatih memakai data DFT.
+Skala komputasi = Hubungan antara waktu hitung dan ukuran sistem. Tulisan $N^3$ berarti waktu menjadi delapan kali lipat bila jumlah atom digandakan.
+$N$ : jumlah atom
+
+@gaya | Permukaan energi potensial dan gaya
+Permukaan energi potensial = Energi total sistem sebagai fungsi posisi semua inti atom, dengan elektron selalu berada pada keadaan dasarnya.
+Gaya = Negatif gradien energi potensial terhadap posisi atom. Arahnya menuju penurunan energi yang paling curam.
+Keadaan setimbang = Susunan atom dengan gaya nol pada setiap atom. Susunan itu stabil bila merupakan minimum lokal.
+$E$ : energi total
+$\vR_i$ : posisi atom ke-i
+$\mathbf F_i$ : gaya pada atom ke-i
+
+@ciri | Deskriptor
+Deskriptor = Kumpulan bilangan yang mewakili lingkungan sebuah atom dan dipakai sebagai masukan model.
+Invarian = Sifat besaran yang nilainya tidak berubah bila sistem diputar, digeser, atau atom sejenis ditukar. Energi bersifat invarian.
+Ekuivarian = Sifat besaran yang ikut berputar bersama sistem. Gaya bersifat ekuivarian.
+Fungsi basis radial = Fungsi jarak yang berpusat di nilai tertentu dan dipakai untuk mengubah satu jarak menjadi beberapa bilangan.
+Fungsi potong = Fungsi yang turun mulus menjadi nol pada radius potong.
+$G_k(i)$ : nilai deskriptor ke-k untuk atom i
+$r_{ij}$ : jarak atom i dan j
+$R_k$ : pusat fungsi basis ke-k
+$\eta$ : parameter lebar, makin besar makin sempit
+$f_\text{potong}$ : fungsi potong
+
+@graf | Graf kristal
+Graf = Struktur data yang terdiri atas simpul dan sisi yang menghubungkan pasangan simpul.
+Graf kristal = Graf dengan atom sebagai simpul dan pasangan atom yang jaraknya di bawah radius potong sebagai sisi.
+Radius potong = Jarak terbesar agar dua atom dihitung sebagai tetangga.
+Syarat batas periodik = Aturan bahwa sel simulasi berulang ke segala arah, sehingga atom di tepi bertetangga dengan salinan atom dari sel sebelah.
+
+@pesan | Jaringan saraf graf dan message passing
+Jaringan saraf graf = Jaringan saraf yang masukannya graf dan perhitungannya mengikuti hubungan antarsimpul.
+Message passing = Operasi yang memperbarui vektor ciri setiap simpul dengan menjumlahkan pesan dari semua tetangganya.
+Vektor ciri = Sederet bilangan yang menyimpan informasi tentang atom dan lingkungannya.
+Daerah jangkauan = Kumpulan atom yang dapat memengaruhi vektor ciri suatu atom. Jaraknya paling jauh jumlah lapis dikalikan radius potong.
+$h_i^{(t)}$ : vektor ciri atom i setelah lapis ke-t
+$\mathcal N(i)$ : himpunan tetangga atom i
+$\phi$ : jaringan saraf pembentuk pesan
+$r_{ij}$ : jarak atom i dan j
+$T$ : jumlah lapis
+$E_i$ : sumbangan energi atom i
+
+@latih | Pelatihan jaringan saraf
+Jaringan saraf = Fungsi berparameter yang tersusun dari lapisan perkalian matriks dan fungsi aktivasi tak linear.
+Pelatihan = Pencarian nilai bobot yang meminimumkan fungsi rugi pada data latih.
+Fungsi rugi = Ukuran selisih antara prediksi model dan data acuan.
+Propagasi balik = Cara menghitung turunan fungsi rugi terhadap semua bobot dengan aturan rantai, dari keluaran ke masukan.
+Ketidakpastian ansambel = Simpangan prediksi beberapa model yang dilatih dari bobot awal berbeda.
+Belajar aktif = Prosedur yang memilih data latih baru di tempat ketidakpastian model paling besar.
+Ekstrapolasi = Prediksi di luar daerah yang diwakili data latih.
+$\mathcal L$ : fungsi rugi
+$w_E,\ w_F$ : bobot galat energi dan galat gaya
+$E,\ \mathbf F$ : energi dan gaya prediksi model
+$E^\text{DFT},\ \mathbf F^\text{DFT}$ : energi dan gaya acuan
+
+@laju | Penurunan gradien dan laju belajar
+Gradien = Vektor turunan parsial fungsi rugi terhadap setiap bobot. Arahnya menuju kenaikan tercepat.
+Penurunan gradien = Algoritma yang memperbarui bobot berulang kali ke arah berlawanan dengan gradien.
+Laju belajar = Bilangan positif yang mengalikan gradien dan menentukan panjang langkah pembaruan.
+Momentum = Suku yang menambahkan sebagian langkah sebelumnya ke langkah sekarang.
+Adam = Algoritma yang menyesuaikan panjang langkah setiap bobot dari rata-rata gradien dan rata-rata kuadrat gradiennya.
+$\theta$ : bobot jaringan
+$\eta$ : laju belajar
+$\nabla_\theta\mathcal L$ : gradien fungsi rugi terhadap bobot
+
+@relaksasi | Relaksasi struktur dengan potensial ML
+Relaksasi dengan ML = Relaksasi geometri yang energi dan gayanya dihitung oleh potensial ML, bukan oleh DFT.
+fmax = Ambang gaya. Relaksasi berhenti bila gaya terbesar di antara semua atom sudah lebih kecil daripada nilai ini.
+FIRE (fast inertial relaxation engine) = Algoritma relaksasi yang menggerakkan atom menurut hukum Newton, menambah langkah waktu selama kecepatan searah gaya, dan menghentikan gerak bila berlawanan arah.
+
+@pilih | Pencarian struktur berenergi terendah
+Minimum lokal = Struktur yang energinya lebih rendah daripada semua struktur di sekitarnya.
+Minimum global = Struktur dengan energi paling rendah di antara semua kemungkinan struktur.
+Pencarian global = Pencarian minimum global dengan merelaksasi banyak struktur awal lalu membandingkan energinya.
+Kandidat = Struktur hasil relaksasi ML yang dipilih untuk dihitung ulang dengan DFT.
