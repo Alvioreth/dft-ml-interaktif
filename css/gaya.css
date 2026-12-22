@@ -142,3 +142,9 @@ td:first-child { font-weight: 600; }
 @media (max-width: 640px) { .rumus .katex { font-size: .92em; } }
 
 @media (max-width: 44rem) { .definisi dl > div { grid-template-columns: minmax(0, 1fr); } .definisi.simbol dl > div { grid-template-columns: 6.2rem minmax(0, 1fr); } .definisi dd { overflow-x: auto; overflow-y: hidden; } }
+
+/* Tanda air pembuat: selalu tampak di sudut, tidak menghalangi klik */
+.tanda-air { position: fixed; right: .8rem; bottom: .8rem; z-index: 30; pointer-events: none; background: rgba(14, 30, 60, .93); color: #fff; font-size: .85rem; font-weight: 600; line-height: 1.2; padding: .4rem .7rem; border-radius: 6px; }
+.kaki .pembuat { color: #fff; font-weight: 700; margin: 1.4rem 0 0; padding-bottom: 1.6rem; }
+@media (max-width: 44rem) { .tanda-air { right: .5rem; bottom: .5rem; font-size: .72rem; padding: .3rem .5rem; } }
+@media print { .tanda-air { background: none; color: #0e1e3c; } }

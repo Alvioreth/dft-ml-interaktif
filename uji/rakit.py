@@ -7,6 +7,7 @@ KEPALA = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{judul}</title>
+<meta name="author" content="Wahyu Satria Nusantara">
 <meta name="description" content="{desk}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc914'/%3E%3Cg fill='none' stroke='%230e1e3c' stroke-width='2.4'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +24,8 @@ KEPALA = """<!DOCTYPE html>
 """
 NAV = """<nav class="jalur" aria-label="Daftar adegan"><a class="rumah" href="index.html">Dari elektron ke bahan</a><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
 """
-KAKI = """<footer class="kaki"><div>{isi}</div></footer>
+KAKI = """<footer class="kaki"><div>{isi}<p class="pembuat">Dibuat oleh Wahyu Satria Nusantara</p></div></footer>
+<div class="tanda-air" aria-hidden="true">Dibuat oleh Wahyu Satria Nusantara</div>
 </body>
 </html>
 """

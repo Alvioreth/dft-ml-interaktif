@@ -1,5 +1,7 @@
 # Dari elektron ke bahan
 
+Dibuat oleh Wahyu Satria Nusantara.
+
 Situs interaktif berbahasa Indonesia untuk memahami teori fungsional kerapatan (DFT) dan potensial machine learning. Semua kurva dihitung langsung di peramban, bukan gambar rekaman.
 
 - **DFT**: Hohenberg-Kohn, Kohn-Sham, siklus SCF, fungsional, teorema Bloch, zona Brillouin dan cara menentukannya, struktur pita, energi potong, pseudopotensial, titik-k, relaksasi, massa efektif, dan berkas masukan Quantum ESPRESSO.
