@@ -150,7 +150,8 @@
     document.querySelectorAll('.jalur a[href="#kode"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", "#kode"); ke(); }));
     let digeser = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => addEventListener(n, () => (digeser = true), { once: true, passive: true }));
     const lurus = () => { if (!digeser) requestAnimationFrame(ke); };
-    addEventListener("load", () => { lurus(); if (document.fonts) document.fonts.ready.then(lurus); setTimeout(lurus, 600); });
+    /* Tinggi halaman masih berubah selama rumus, huruf, dan kanvas dimuat; ikuti sampai 5 detik atau sampai pembaca menggeser */
+    if (location.hash) { const ro = new ResizeObserver(lurus); ro.observe(document.body); addEventListener("load", () => { lurus(); setTimeout(() => ro.disconnect(), 5000); }); }
   }
   addEventListener("DOMContentLoaded", () => { salin(); lompat(); navigasi(); rumus(); if (document.fonts) document.fonts.ready.then(() => semua.forEach((s) => (s.kotor = true))); });
 
