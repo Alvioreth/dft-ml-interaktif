@@ -124,7 +124,7 @@
     });
   }
   function navigasi() {
-    const nav = document.querySelector(".jalur"); if (!nav) return;
+    const nav = document.querySelector(".jalur:not(.saja)"); if (!nav) return;
     const ad = [...document.querySelectorAll(".adegan")], rel = nav.querySelector(".rel"), kini = nav.querySelector(".kini > span"), n = ad.length, pos = (i) => 2 + 96 * i / (n - 1);
     const E = (u) => 19 - 11 * Math.cos(u * n * .9) * Math.cos(u * 2.3 + .4);
     let d = ""; for (let i = 0; i <= 200; i++) d += (i ? "L" : "M") + (i / 2) + " " + E(i / 200).toFixed(2);
@@ -133,11 +133,26 @@
     ad.forEach((s, i) => { const a = document.createElement("a"); a.className = "titik-nav"; a.href = "#" + s.id; a.style.left = pos(i) + "%"; const t = s.querySelector("h3").textContent; a.title = t; a.setAttribute("aria-label", t);
       a.innerHTML = `<i style="position:absolute;left:50%;top:${E(pos(i) / 100) / 38 * 100}%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff"></i>`; rel.append(a); });
     rel.append(bulat);
-    const cek = () => { let k = 0; ad.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; }); bulat.style.left = pos(k) + "%"; bulat.style.top = E(pos(k) / 100) / 38 * 100 + "%"; kini.textContent = ad[k].dataset.nama || ad[k].querySelector("h3").textContent; };
+    const cek = () => { let k = 0; ad.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; }); bulat.style.left = pos(k) + "%"; bulat.style.top = E(pos(k) / 100) / 38 * 100 + "%"; const kd = document.getElementById("kode"), diKode = kd && kd.getBoundingClientRect().top < innerHeight * .4; kini.textContent = diKode ? "Runutan dan kode" : ad[k].dataset.nama || ad[k].querySelector("h3").textContent; const t = nav.querySelector(".ke-kode"); if (t) { if (diKode) t.setAttribute("aria-current", "location"); else t.removeAttribute("aria-current"); } };
     addEventListener("scroll", cek, { passive: true }); cek();
     const b = nav.querySelector("button"), lbl = () => { b.textContent = main ? "Jeda animasi" : "Jalankan animasi"; }; b.addEventListener("click", () => { main = !main; lbl(); }); lbl();
   }
-  addEventListener("DOMContentLoaded", () => { navigasi(); rumus(); if (document.fonts) document.fonts.ready.then(() => semua.forEach((s) => (s.kotor = true))); });
+  function salin() {
+    document.querySelectorAll(".salin").forEach((b) => b.addEventListener("click", async () => {
+      const kode = b.parentElement.querySelector("code"), kabar = (s) => { b.textContent = s; setTimeout(() => (b.textContent = "Salin kode"), 2000); };
+      try { await navigator.clipboard.writeText(kode.textContent); kabar("Kode tersalin"); }
+      catch { getSelection().selectAllChildren(kode); kabar("Tekan Ctrl+C"); }
+    }));
+  }
+  /* Lompat langsung ke bagian kode, dan luruskan lagi setelah rumus serta huruf selesai dimuat */
+  function lompat() {
+    const ke = () => { const s = location.hash && document.getElementById(location.hash.slice(1)); if (s) s.scrollIntoView({ behavior: "instant" }); };
+    document.querySelectorAll('.jalur a[href="#kode"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", "#kode"); ke(); }));
+    let digeser = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => addEventListener(n, () => (digeser = true), { once: true, passive: true }));
+    const lurus = () => { if (!digeser) requestAnimationFrame(ke); };
+    addEventListener("load", () => { lurus(); if (document.fonts) document.fonts.ready.then(lurus); setTimeout(lurus, 600); });
+  }
+  addEventListener("DOMContentLoaded", () => { salin(); lompat(); navigasi(); rumus(); if (document.fonts) document.fonts.ready.then(() => semua.forEach((s) => (s.kotor = true))); });
 
   /* Peta kontur kerapatan pada pembuka: kisi atom persegi, penunjuk = atom tambahan */
   function pembuka(id) {

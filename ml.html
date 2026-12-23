@@ -18,7 +18,7 @@
 <script defer src="js/ml.js"></script>
 </head>
 <body>
-<nav class="jalur" aria-label="Daftar adegan"><a class="rumah" href="index.html">Dari elektron ke bahan</a><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
+<nav class="jalur" aria-label="Menu utama"><div class="menu"><a href="index.html">Beranda</a><a href="dft.html">DFT</a><a href="ml.html" aria-current=page>Machine learning</a><a class="ke-kode" href="#kode">Kode</a></div><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
 <header class="pembuka" id="pembuka"><canvas aria-hidden="true"></canvas><div class="isi"><div class="plat"><h1>Machine learning untuk atom</h1><p>DFT memberi jawaban yang teliti, tetapi mahal. Machine learning seperti murid yang belajar dari jawaban DFT, lalu bisa menjawab sendiri ribuan kali lebih cepat. Di sini Anda melatih murid itu sampai pintar.</p><ul class="legenda"><li><i style="background:#ffc914"></i>Kerapatan elektron</li><li><i style="background:#45cfe0"></i>Potensial</li><li><i style="background:#c39bff"></i>Orbital</li><li><i style="background:#ff7a5c"></i>Energi dan gaya</li></ul></div></div></header>
 <main><section class="bagian"><div><h2>Mengapa memakai machine learning</h2><p>DFT teliti, tetapi lambat. Machine learning belajar dari hasil DFT supaya bisa memberi jawaban yang mirip dengan jauh lebih cepat.</p></div></section>
 <section class="adegan" id="biaya" data-nama="Mengapa ML"><h3>Potensial antaratom machine learning</h3><div class="misal"><h4>Bayangkan begini</h4><p>Ada stoples penuh permen, dan Anda ingin tahu jumlahnya. Cara pertama, hitung satu per satu. Pasti benar, tetapi lama. Cara kedua, tanya orang yang sudah ribuan kali melihat stoples dan tahu jawabannya. Ia bisa menebak dalam sedetik, dan tebakannya hampir tepat.</p>
@@ -122,7 +122,116 @@
 </div>
 <div class="coba"><p>Periksa satu kandidat saja. Yang terpilih struktur A, padahal B ternyata lebih baik. Naikkan menjadi dua, dan B ditemukan. Selisih ML dan DFT di sini dibuat sebagai contoh.</p></div>
 </div></div><details class="kamus"><summary>Definisi dan arti simbol</summary><div class="definisi"><h4>Definisi</h4><dl><div><dt><dfn>Minimum lokal</dfn></dt><dd>Struktur yang energinya lebih rendah daripada semua struktur di sekitarnya.</dd></div><div><dt><dfn>Minimum global</dfn></dt><dd>Struktur dengan energi paling rendah di antara semua kemungkinan struktur.</dd></div><div><dt><dfn>Pencarian global</dfn></dt><dd>Pencarian minimum global dengan merelaksasi banyak struktur awal lalu membandingkan energinya.</dd></div><div><dt><dfn>Kandidat</dfn></dt><dd>Struktur hasil relaksasi ML yang dipilih untuk dihitung ulang dengan DFT.</dd></div></dl></div></details></section>
-</main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p><p>Rujukan: Behler dan Parrinello (2007); Batzner dkk. (2022); Deng dkk. (2023) untuk CHGNet; Bitzek dkk. (2006) untuk FIRE. Kembali ke <a href="dft.html">teori fungsional kerapatan</a>.</p><p class="pembuat">Dibuat oleh Wahyu Satria Nusantara</p></div></footer>
+<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang giliran bahan sungguhan. Lima tahap ini mencari struktur yang stabil dengan model CHGNet, yang sudah selesai dilatih. Hasilnya diteruskan ke <a href="dft.html#kode">runutan DFT</a>.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/ml.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/ml.ipynb" download>Unduh notebook</a></p></div></section>
+<ol class="runutan"><li id="kode-pasang"><h3>Pasang pustakanya</h3><div class="cerita"><p>Mesin Colab selalu datang dalam keadaan kosong, seperti dapur kontrakan yang baru dibuka. Peralatannya kita bawa sendiri. Yang dipasang adalah <b>CHGNet</b>, yaitu model machine learning yang sudah belajar dari sekitar 1,5 juta susunan atom hasil DFT, dan <b>ASE</b> serta <b>pymatgen</b> untuk mengolah struktur kristal.</p><p>Google akan meminta izin membuka Drive. Izin ini perlu supaya hasilnya tetap ada setelah sesi Colab berakhir.</p><p class="cek"><b>Yang dicek:</b> Muncul tulisan "Mounted at /content/drive".</p></div><details class="sumber"><summary>Lihat kode (4 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code><span class="kom"># Runtime: GPU T4 bila ada, CPU juga bisa (lebih lambat)</span>
+!pip install -q chgnet==0.4.2 pymatgen ase scipy
+from google.colab import drive
+drive.mount(<span class="str">&quot;/content/drive&quot;</span>)
+</code></pre></div></details></li>
+<li id="kode-struktur"><h3>Masukkan struktur kristalnya</h3><div class="cerita"><p>Kita perlu memberi tahu komputer letak setiap atom. Datanya ada di berkas <b>CIF</b>, semacam denah rumah untuk kristal. Unggah CIF Anda ke panel Files di sisi kiri Colab, lalu ganti NAMA dan CIF pada kode.</p><p>Kalau belum punya CIF, biarkan saja. Kodenya memakai contoh CsPbBr₃ yang hanya berisi 5 atom.</p><p class="cek"><b>Yang dicek:</b> Rumus kimia dan ukuran kisi yang tercetak sama dengan bahan Anda.</p></div><details class="sumber"><summary>Lihat kode (21 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, csv
+import numpy as np
+from ase import Atoms
+from ase.io import read
+from ase.neighborlist import natural_cutoffs, neighbor_list
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial.transform import Rotation
+
+NAMA = <span class="str">&quot;CsPbBr3&quot;</span>                                   <span class="kom"># nama bahan, dipakai sebagai nama folder</span>
+CIF = <span class="str">&quot;/content/bahan.cif&quot;</span>                         <span class="kom"># unggah CIF Anda ke panel Files, lalu sesuaikan namanya</span>
+HASIL = f&quot;/content/drive/MyDrive/dft_ml/{NAMA}&quot;    <span class="kom"># folder hasil di Drive, dibaca lagi oleh notebook DFT</span>
+os.makedirs(HASIL, exist_ok=True)
+
+if os.path.exists(CIF):
+    awal = read(CIF)
+else:                                              <span class="kom"># contoh bawaan: perovskit kubik CsPbBr3, 5 atom</span>
+    print(<span class="str">&quot;CIF tidak ditemukan, memakai contoh CsPbBr3&quot;</span>)
+    awal = Atoms(<span class="str">&quot;CsPbBr3&quot;</span>, scaled_positions=[(0, 0, 0), (.5, .5, .5), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)],
+                 cell=[5.87] * 3, pbc=True)
+print(awal.get_chemical_formula(), len(awal), <span class="str">&quot;atom, kisi&quot;</span>, awal.cell.cellpar().round(3))
+</code></pre></div></details></li>
+<li id="kode-acak"><h3>Buat banyak struktur awal</h3><div class="cerita"><p>Orang yang mencari titik terendah di pegunungan berkabut sebaiknya turun dari banyak tempat, bukan dari satu tempat saja. Di sini kita membuat 20 titik awal yang berbeda.</p><p>Caranya, setiap atom digeser sedikit secara acak. Kalau di dalam kristal ada molekul, molekulnya diputar utuh, karena arah hadapnya ikut memengaruhi energi. Susunan yang atomnya bertabrakan langsung dibuang.</p><p class="cek"><b>Yang dicek:</b> Jumlah molekul yang ditemukan masuk akal, dan struktur awalnya berjumlah 20.</p></div><details class="sumber"><summary>Lihat kode (49 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>JUMLAH_AWAL = 20                                   <span class="kom"># banyaknya struktur awal</span>
+GESER = 0.08                                       <span class="kom"># Å, besar pergeseran acak setiap atom</span>
+JARAK_MIN = 1.2                                    <span class="kom"># Å, jarak minimum molekul terhadap atom lain</span>
+SEED = 42                                          <span class="kom"># angka acak tetap, supaya hasilnya bisa diulang</span>
+
+def cari_molekul(at):
+    <span class="str">&quot;Kelompok atom C, N, O, H yang saling berikatan, beserta posisinya yang utuh (tidak terpotong tepi sel).&quot;</span>
+    organik = np.isin(at.get_chemical_symbols(), [<span class="str">&quot;C&quot;</span>, <span class="str">&quot;N&quot;</span>, <span class="str">&quot;O&quot;</span>, <span class="str">&quot;H&quot;</span>])
+    i, j, D = neighbor_list(<span class="str">&quot;ijD&quot;</span>, at, natural_cutoffs(at, mult=1.1))
+    ok = organik[i] &amp; organik[j]
+    i, j, D = i[ok], j[ok], D[ok]
+    n, label = connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(len(at),) * 2), directed=False)
+    molekul = []
+    for m in range(n):
+        anggota = np.where((label == m) &amp; organik)[0]
+        if len(anggota) &lt; 2:
+            continue
+        pos, antre = {anggota[0]: at.positions[anggota[0]]}, [anggota[0]]
+        while antre:                               <span class="kom"># telusuri ikatan satu per satu dari atom pertama</span>
+            a = antre.pop()
+            for b, d in zip(j[i == a], D[i == a]):
+                if b not in pos:
+                    pos[b] = pos[a] + d; antre.append(b)
+        molekul.append((np.array(list(pos)), np.array(list(pos.values()))))
+    return molekul
+
+def acak(at, molekul, rng):
+    <span class="str">&quot;Putar setiap molekul sebagai benda tegar, lalu geser semua atom sedikit.&quot;</span>
+    baru = at.copy()
+    for idx, pos in molekul:
+        pusat = pos.mean(axis=0)
+        putar = Rotation.random(random_state=int(rng.integers(1_000_000_000)))
+        baru.positions[idx] = pusat + putar.apply(pos - pusat)
+    baru.positions += rng.normal(0, GESER, baru.positions.shape)
+    return baru
+
+def bebas_tumbukan(at, molekul):
+    <span class="str">&quot;Atom molekul tidak boleh terlalu dekat dengan atom di luar molekulnya.&quot;</span>
+    d = at.get_all_distances(mic=True)
+    return all(np.delete(d[idx], idx, axis=1).min() &gt; JARAK_MIN for idx, _ in molekul if len(idx) &lt; len(at))
+
+rng, molekul, STRUKTUR, tolak = np.random.default_rng(SEED), cari_molekul(awal), [], 0
+while len(STRUKTUR) &lt; JUMLAH_AWAL and tolak &lt; 100 * JUMLAH_AWAL:
+    uji = acak(awal, molekul, rng)
+    if bebas_tumbukan(uji, molekul):
+        STRUKTUR.append(uji)
+    else:
+        tolak += 1
+print(f&quot;{len(molekul)} molekul ditemukan, {len(STRUKTUR)} struktur awal, {tolak} ditolak karena bertumbukan&quot;)
+</code></pre></div></details></li>
+<li id="kode-relaks"><h3>Rapikan semuanya dengan CHGNet</h3><div class="cerita"><p>Sekarang setiap struktur dilepas, dan atomnya bergeser mengikuti gaya sampai hampir diam. Batas diamnya adalah FMAX, yaitu 0,1 eV/Å. Ukuran selnya juga boleh berubah.</p><p>Inilah alasan ML dipakai lebih dulu. Merapikan 20 struktur dengan DFT terlalu lama, sedangkan CHGNet jauh lebih cepat.</p><p class="cek"><b>Yang dicek:</b> Jumlah langkahnya di bawah 1000. Kalau tepat 1000, strukturnya belum selesai dirapikan.</p></div><details class="sumber"><summary>Lihat kode (13 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>from chgnet.model import StructOptimizer
+from pymatgen.io.ase import AseAtomsAdaptor
+FMAX = 0.1                                         <span class="kom"># eV/Å, berhenti bila gaya terbesar sudah di bawah ini</span>
+LANGKAH = 1000                                     <span class="kom"># batas langkah</span>
+
+optimasi = StructOptimizer()                       <span class="kom"># model CHGNet yang sudah terlatih</span>
+peringkat = []
+for n, at in enumerate(STRUKTUR, 1):
+    r = optimasi.relax(AseAtomsAdaptor.get_structure(at), fmax=FMAX, steps=LANGKAH, relax_cell=True, verbose=False)
+    energi = r[<span class="str">&quot;trajectory&quot;</span>].energies
+    peringkat.append((float(energi[-1]) / len(at), r[<span class="str">&quot;final_structure&quot;</span>], len(energi)))
+    print(f&quot;  {n:2d}/{len(STRUKTUR)}  E = {peringkat[-1][0]:.5f} eV/atom, {len(energi)} langkah&quot;, flush=True)
+peringkat.sort(key=lambda p: p[0])                 <span class="kom"># energi terendah di urutan pertama</span>
+</code></pre></div></details></li>
+<li id="kode-simpan"><h3>Simpan tiga yang terbaik</h3><div class="cerita"><p>Struktur diurutkan dari energi terendah, struktur yang kembar dibuang, lalu tiga teratas disimpan. Ini seperti babak penyisihan: ML memilih finalisnya, dan DFT yang menentukan juaranya.</p><p>Juara menurut ML jangan langsung dipakai. Selisih energinya sering lebih kecil daripada kesalahan modelnya.</p><p class="cek"><b>Yang dicek:</b> Berkas kandidat0_chgnet.cif sudah ada di Drive. Berkas ini dibaca otomatis oleh notebook DFT.</p></div><details class="sumber"><summary>Lihat kode (16 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>TERBAIK = 3                                        <span class="kom"># banyaknya kandidat yang diperiksa ulang dengan DFT</span>
+BEDA_MIN = 0.1                                     <span class="kom"># meV/atom, di bawah ini dianggap struktur kembar</span>
+
+pilihan = []
+for e, s, _ in peringkat:
+    if len(pilihan) &lt; TERBAIK and all(1000 * (e - e0) &gt; BEDA_MIN for e0, _ in pilihan):
+        pilihan.append((e, s))
+for k, (_, s) in enumerate(pilihan):
+    s.to(filename=f&quot;{HASIL}/kandidat{k}_chgnet.cif&quot;)
+
+with open(f&quot;{HASIL}/peringkat_chgnet.csv&quot;, <span class="str">&quot;w&quot;</span>, newline=<span class="str">&quot;&quot;</span>) as f:
+    tabel = csv.writer(f)
+    tabel.writerow([<span class="str">&quot;peringkat&quot;</span>, <span class="str">&quot;E_eV_per_atom&quot;</span>, <span class="str">&quot;dE_meV_per_atom&quot;</span>, <span class="str">&quot;langkah&quot;</span>, <span class="str">&quot;a_A&quot;</span>, <span class="str">&quot;b_A&quot;</span>, <span class="str">&quot;c_A&quot;</span>])
+    for k, (e, s, n) in enumerate(peringkat):
+        tabel.writerow([k, f&quot;{e:.6f}&quot;, f&quot;{1000 * (e - peringkat[0][0]):.2f}&quot;, n, *[f&quot;{v:.4f}&quot; for v in s.lattice.abc]])
+print(f&quot;{len(pilihan)} kandidat tersimpan di {HASIL}. Lanjutkan ke notebook DFT.&quot;)
+</code></pre></div></details></li>
+</ol></main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p><p>Rujukan: Behler dan Parrinello (2007); Batzner dkk. (2022); Deng dkk. (2023) untuk CHGNet; Bitzek dkk. (2006) untuk FIRE. Kembali ke <a href="dft.html">teori fungsional kerapatan</a>.</p><p class="pembuat">Dibuat oleh Wahyu Satria Nusantara</p></div></footer>
 <div class="tanda-air" aria-hidden="true">Dibuat oleh Wahyu Satria Nusantara</div>
 </body>
 </html>

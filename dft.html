@@ -18,7 +18,7 @@
 <script defer src="js/dft.js"></script>
 </head>
 <body>
-<nav class="jalur" aria-label="Daftar adegan"><a class="rumah" href="index.html">Dari elektron ke bahan</a><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
+<nav class="jalur" aria-label="Menu utama"><div class="menu"><a href="index.html">Beranda</a><a href="dft.html" aria-current=page>DFT</a><a href="ml.html">Machine learning</a><a class="ke-kode" href="#kode">Kode</a></div><div class="rel"></div><div class="kini"><span></span><button class="tombol" type="button">Jeda animasi</button></div></nav>
 <header class="pembuka" id="pembuka"><canvas aria-hidden="true"></canvas><div class="isi"><div class="plat"><h1>Teori fungsional kerapatan</h1><p>Bagaimana komputer menghitung sifat bahan hanya dari letak atomnya? Kita mulai dari nol, dengan permisalan sehari-hari. Setiap warna selalu punya arti yang sama di rumus dan animasi.</p><ul class="legenda"><li><i style="background:#ffc914"></i>Kerapatan elektron</li><li><i style="background:#45cfe0"></i>Potensial</li><li><i style="background:#c39bff"></i>Orbital</li><li><i style="background:#ff7a5c"></i>Energi dan gaya</li></ul></div></div></header>
 <main><section class="bagian"><div><h2>Fisikanya</h2><p>Kita mulai dari satu pertanyaan: kalau letak semua atom diketahui, bagaimana cara menghitung sifat bahannya?</p></div></section>
 <section class="adegan" id="banyak" data-nama="Banyak elektron"><h3>Persamaan Schrödinger banyak elektron</h3><div class="misal"><h4>Bayangkan begini</h4><p>Ada 10 anak bermain di lapangan, dan setiap anak selalu menghindari anak lain. Kalau Anda ingin mencatat semua kemungkinan posisi mereka sekaligus, bukunya akan tebal sekali, karena posisi satu anak bergantung pada posisi sembilan anak lainnya.</p>
@@ -235,7 +235,340 @@
 </div>
 <div class="coba"><p>Sebelum percaya hasilnya, lakukan uji konvergensi. Naikkan ecutwfc sampai energi per atom berubah kurang dari 1 mRy, lalu lakukan hal yang sama untuk kisi titik-k.</p></div>
 </div></div><details class="kamus"><summary>Definisi dan arti simbol</summary><div class="definisi"><h4>Definisi</h4><dl><div><dt><dfn>Namelist</dfn></dt><dd>Kelompok parameter yang diawali tanda & dan ditutup garis miring, misalnya <code>&amp;SYSTEM</code>.</dd></div><div><dt><dfn>Kartu</dfn></dt><dd>Bagian setelah namelist yang memuat data berbentuk daftar, misalnya <code>ATOMIC_POSITIONS</code> dan <code>K_POINTS</code>.</dd></div><div><dt><dfn>scf</dfn></dt><dd>Perhitungan swakonsisten untuk memperoleh kerapatan dan energi keadaan dasar.</dd></div><div><dt><dfn>nscf dan bands</dfn></dt><dd>Perhitungan orbital dengan potensial tetap dari hasil scf. nscf memakai kisi titik-k, sedangkan bands memakai lintasan-k.</dd></div></dl></div></details></section>
-</main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p><p>Rujukan: Hohenberg dan Kohn (1964); Kohn dan Sham (1965); Perdew, Burke, dan Ernzerhof (1996); Monkhorst dan Pack (1976); Blöchl (1994); Grimme dkk. (2010). Parameter tight-binding Si dan GaAs dari Vogl, Hjalmarson, dan Dow (1983). Lanjut ke <a href="ml.html">machine learning untuk atom</a>.</p><p class="pembuat">Dibuat oleh Wahyu Satria Nusantara</p></div></footer>
+<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang semua konsep tadi dipakai untuk bahan sungguhan. Ada sepuluh tahap, dan setiap tahap memakai hasil tahap sebelumnya. Mulailah dari <a href="ml.html#kode">runutan machine learning</a> kalau strukturnya masih perlu dicari.</p><p>Waktu yang tertulis berasal dari satu perhitungan sel 12 atom di Colab CPU 8 inti. Bahan Anda bisa lebih cepat atau lebih lama.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/dft.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/dft.ipynb" download>Unduh notebook</a></p></div></section>
+<ol class="runutan"><li id="kode-pasang"><h3>Pasang Quantum ESPRESSO</h3><div class="cerita"><p>Quantum ESPRESSO adalah program gratis yang menyelesaikan persamaan Kohn-Sham. Kita mengambil versi 7.6 yang sudah jadi, jadi tidak perlu merakitnya sendiri.</p><p>Program ini berjalan di CPU. Di Colab, pilih runtime CPU, dan nyalakan High-RAM kalau tersedia. GPU tidak terpakai di sini.</p><p class="cek"><b>Yang dicek:</b> Berkas pw.x muncul di daftar, lalu Drive tersambung.</p></div><details class="sumber"><summary>Lihat kode (7 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code><span class="kom"># Runtime: CPU, dengan High-RAM bila ada. Quantum ESPRESSO 7.6 diambil dari conda-forge.</span>
+!mkdir -p /content/mm &amp;&amp; curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C /content/mm bin/micromamba
+![ -x /content/qe/bin/pw.x ] || /content/mm/bin/micromamba create -y -q -r /content/mamba -p /content/qe -c conda-forge qe=7.6 openmpi &gt; /dev/null 2&gt;&amp;1
+!pip install -q ase
+!ls -l /content/qe/bin/pw.x
+from google.colab import drive
+drive.mount(<span class="str">&quot;/content/drive&quot;</span>)
+</code></pre></div></details></li>
+<li id="kode-atur"><h3>Masukkan struktur dan parameternya</h3><div class="cerita"><p>Semua yang perlu Anda ubah ada di bagian atas sel ini: nama bahan, energi potong, dan kerapatan titik-k. Sisanya biasanya dibiarkan.</p><p>Struktur diambil dari hasil tahap ML. Kalau belum ada, kodenya memakai CIF Anda. Kalau CIF juga tidak ada, dipakai contoh CsPbBr₃. <b>Pseudopotensial</b> diunduh otomatis. Untuk unsur yang belum terdaftar, kodenya akan memberi tahu apa yang harus ditambahkan.</p><p class="cek"><b>Yang dicek:</b> Jumlah kandidat dan daftar unsurnya benar.</p></div><details class="sumber"><summary>Lihat kode (42 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, re, glob, gzip, json, shutil, subprocess, time, urllib.request
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+from ase import Atoms
+from ase.io import read, write
+
+NAMA = <span class="str">&quot;CsPbBr3&quot;</span>                                   <span class="kom"># samakan dengan notebook ML</span>
+CIF = <span class="str">&quot;/content/bahan.cif&quot;</span>                         <span class="kom"># hanya dipakai bila tidak ada kandidat dari notebook ML</span>
+HASIL = f&quot;/content/drive/MyDrive/dft_ml/{NAMA}&quot;    <span class="kom"># hasil disimpan di Drive</span>
+KERJA = f&quot;/content/kerja/{NAMA}&quot;                   <span class="kom"># disk mesin Colab: cepat, tetapi hilang saat sesi berakhir</span>
+PSEUDO = <span class="str">&quot;/content/pseudo&quot;</span>
+ECUTWFC, ECUTRHO = 50.0, 400.0                     <span class="kom"># Ry, pastikan lewat uji konvergensi</span>
+JARAK_K = dict(relaks=0.25, scf=0.165, dos=0.10)   <span class="kom"># 1/Å, makin kecil makin rapat titik-k-nya</span>
+EG_EKSPERIMEN = None                               <span class="kom"># eV, isi untuk koreksi scissor pada sifat optik, misalnya 2.3</span>
+
+<span class="kom"># Pseudopotensial PAW. Unsur lain: cari nama berkasnya di pseudopotentials.quantum-espresso.org, lalu tambahkan.</span>
+PP = {<span class="str">&quot;H&quot;</span>: <span class="str">&quot;H.pbe-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;C&quot;</span>: <span class="str">&quot;C.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;N&quot;</span>: <span class="str">&quot;N.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>,
+      <span class="str">&quot;Cl&quot;</span>: <span class="str">&quot;Cl.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Br&quot;</span>: <span class="str">&quot;Br.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;I&quot;</span>: <span class="str">&quot;I.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>,
+      <span class="str">&quot;Cs&quot;</span>: <span class="str">&quot;Cs.pbe-spn-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Sn&quot;</span>: <span class="str">&quot;Sn.pbe-dn-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Pb&quot;</span>: <span class="str">&quot;Pb.pbe-dn-kjpaw_psl.1.0.0.UPF&quot;</span>}
+
+NP = os.cpu_count()
+os.environ[<span class="str">&quot;PATH&quot;</span>] = <span class="str">&quot;/content/qe/bin:&quot;</span> + os.environ[<span class="str">&quot;PATH&quot;</span>]
+os.environ.update(OPAL_PREFIX=<span class="str">&quot;/content/qe&quot;</span>, OMP_NUM_THREADS=<span class="str">&quot;1&quot;</span>, OMPI_ALLOW_RUN_AS_ROOT=<span class="str">&quot;1&quot;</span>,
+                  OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=<span class="str">&quot;1&quot;</span>, OMPI_MCA_hwloc_base_binding_policy=<span class="str">&quot;none&quot;</span>,
+                  OMPI_MCA_btl_vader_single_copy_mechanism=<span class="str">&quot;none&quot;</span>, PRTE_MCA_hwloc_default_binding_policy=<span class="str">&quot;none&quot;</span>,
+                  PRTE_MCA_rmaps_default_mapping_policy=<span class="str">&quot;:oversubscribe&quot;</span>)
+for d in (HASIL, KERJA, PSEUDO):
+    os.makedirs(d, exist_ok=True)
+
+kandidat = sorted(glob.glob(f&quot;{HASIL}/kandidat*_chgnet.cif&quot;)) or ([CIF] if os.path.exists(CIF) else [])
+KANDIDAT = [read(f) for f in kandidat]
+if not KANDIDAT:                                   <span class="kom"># contoh bawaan: perovskit kubik CsPbBr3</span>
+    KANDIDAT = [Atoms(<span class="str">&quot;CsPbBr3&quot;</span>, scaled_positions=[(0, 0, 0), (.5, .5, .5), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)],
+                      cell=[5.87] * 3, pbc=True)]
+UNSUR = sorted(set(KANDIDAT[0].get_chemical_symbols()))
+kurang = [u for u in UNSUR if u not in PP]
+assert not kurang, f&quot;Tambahkan pseudopotensial untuk {kurang} ke dalam PP&quot;
+for u in UNSUR:
+    for f in (PP[u], PP[u].replace(<span class="str">&quot;.pbe-&quot;</span>, <span class="str">&quot;.rel-pbe-&quot;</span>)):       <span class="kom"># versi .rel- dipakai saat SOC dihitung</span>
+        if not os.path.exists(f&quot;{PSEUDO}/{f}&quot;):
+            urllib.request.urlretrieve(f&quot;https://pseudopotentials.quantum-espresso.org/upf_files/{f}&quot;, f&quot;{PSEUDO}/{f}&quot;)
+print(f&quot;{len(KANDIDAT)} kandidat, unsur {UNSUR}, {NP} inti prosesor&quot;)
+</code></pre></div></details></li>
+<li id="kode-bantu"><h3>Siapkan fungsi bantu</h3><div class="cerita"><p>Sel ini belum menghitung apa pun. Isinya alat kerja: penulis berkas masukan, penjalan program, dan pembaca hasil. Sel-sel berikutnya jadi pendek karena alatnya sudah siap.</p><p>Fungsi <code>jalankan</code> bekerja seperti tombol simpan pada permainan. Setiap hitungan yang selesai disalin ke Drive. Kalau sesi Colab terputus, jalankan ulang semua sel, dan hitungan yang sudah selesai dilewati.</p><p class="cek"><b>Yang dicek:</b> Tidak ada pesan kesalahan.</p></div><details class="sumber"><summary>Lihat kode (101 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>def kisi_k(at, tahap):
+    <span class="str">&quot;Banyaknya titik-k di setiap arah. Sel yang panjang butuh titik-k lebih sedikit.&quot;</span>
+    return tuple(max(1, round(2 * np.pi / L / JARAK_K[tahap])) for L in at.cell.lengths())
+
+def bagi_k(n):
+    <span class="str">&quot;Banyaknya kelompok titik-k yang dihitung bersamaan: pembagi NP terbesar, paling banyak 12.&quot;</span>
+    return max(d for d in range(1, max(1, min(NP, 12, int(n))) + 1) if NP % d == 0)
+
+def masukan_pw(at, calc, nama, kisi=None, soc=False, nbnd=None, tetra=False, ecut=None, titik=None):
+    <span class="str">&quot;Menulis berkas masukan pw.x.&quot;</span>
+    simbol = at.get_chemical_symbols()
+    jenis = [u for u in PP if u in simbol]
+    ew, er = ecut or (ECUTWFC, ECUTRHO)
+    relaks = calc == <span class="str">&quot;vc-relax&quot;</span>
+    kontrol = [f&quot;calculation = &#x27;{calc}&#x27;&quot;, f&quot;prefix = &#x27;{nama}&#x27;&quot;, f&quot;pseudo_dir = &#x27;{PSEUDO}/&#x27;&quot;, <span class="str">&quot;outdir = &#x27;./out/&#x27;&quot;</span>,
+               <span class="str">&quot;verbosity = &#x27;high&#x27;&quot;</span>]
+    if calc in (<span class="str">&quot;scf&quot;</span>, <span class="str">&quot;vc-relax&quot;</span>):
+        kontrol += [<span class="str">&quot;tprnfor = .true.&quot;</span>, <span class="str">&quot;tstress = .true.&quot;</span>]
+    if relaks:
+        kontrol += [<span class="str">&quot;forc_conv_thr = 1.0d-3&quot;</span>, <span class="str">&quot;etot_conv_thr = 1.0d-4&quot;</span>, <span class="str">&quot;nstep = 200&quot;</span>]
+    if calc == <span class="str">&quot;nscf&quot;</span>:
+        kontrol += [<span class="str">&quot;disk_io = &#x27;low&#x27;&quot;</span>]
+    sistem = [<span class="str">&quot;ibrav = 0&quot;</span>, f&quot;nat = {len(at)}&quot;, f&quot;ntyp = {len(jenis)}&quot;, f&quot;ecutwfc = {ew}&quot;, f&quot;ecutrho = {er}&quot;,
+              <span class="str">&quot;vdw_corr = &#x27;dft-d3&#x27;&quot;</span>]
+    sistem += [<span class="str">&quot;occupations = &#x27;tetrahedra_opt&#x27;&quot;</span>] if tetra else \
+              [<span class="str">&quot;occupations = &#x27;smearing&#x27;&quot;</span>, <span class="str">&quot;smearing = &#x27;gaussian&#x27;&quot;</span>, <span class="str">&quot;degauss = 0.01&quot;</span>]
+    if nbnd:
+        sistem += [f&quot;nbnd = {nbnd}&quot;]
+    if soc:
+        sistem += [<span class="str">&quot;noncolin = .true.&quot;</span>, <span class="str">&quot;lspinorb = .true.&quot;</span>]
+    elektron = [f&quot;conv_thr = {<span class="str">&#x27;1.0d-8&#x27;</span> if relaks else <span class="str">&#x27;1.0d-9&#x27;</span>}&quot;, <span class="str">&quot;electron_maxstep = 150&quot;</span>,
+                f&quot;mixing_beta = {0.4 if relaks else 0.35}&quot;]
+    if calc in (<span class="str">&quot;bands&quot;</span>, <span class="str">&quot;nscf&quot;</span>):
+        elektron += [<span class="str">&quot;diago_full_acc = .true.&quot;</span>, <span class="str">&quot;diago_thr_init = 1.0d-8&quot;</span>]
+    blok = lambda n, isi: f&quot;&amp;{n}\n&quot; + <span class="str">&quot;,\n&quot;</span>.join(<span class="str">&quot;  &quot;</span> + x for x in isi) + <span class="str">&quot;\n/\n&quot;</span>
+    t = blok(<span class="str">&quot;CONTROL&quot;</span>, kontrol) + blok(<span class="str">&quot;SYSTEM&quot;</span>, sistem) + blok(<span class="str">&quot;ELECTRONS&quot;</span>, elektron)
+    if relaks:
+        t += <span class="str">&quot;&amp;IONS\n  ion_dynamics = &#x27;bfgs&#x27;\n/\n&amp;CELL\n  cell_dynamics = &#x27;bfgs&#x27;,\n  press_conv_thr = 0.5\n/\n&quot;</span>
+    massa = dict(zip(simbol, at.get_masses()))
+    t += <span class="str">&quot;ATOMIC_SPECIES\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(
+        f&quot;  {u:&lt;2} {massa[u]:8.3f}  {PP[u].replace(<span class="str">&#x27;.pbe-&#x27;</span>, <span class="str">&#x27;.rel-pbe-&#x27;</span>) if soc else PP[u]}\n&quot; for u in jenis)
+    t += <span class="str">&quot;\nCELL_PARAMETERS (angstrom)\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">&quot;  %.8f  %.8f  %.8f\n&quot;</span> % tuple(v) for v in at.cell.array)
+    t += <span class="str">&quot;\nATOMIC_POSITIONS (angstrom)\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(
+        <span class="str">&quot;  %-2s %13.8f %13.8f %13.8f\n&quot;</span> % (s, *p) for s, p in zip(simbol, at.positions))
+    if titik is not None:
+        return t + f&quot;\nK_POINTS (crystal)\n  {len(titik)}\n&quot; + <span class="str">&quot;&quot;</span>.join(<span class="str">&quot;  %.8f %.8f %.8f 1.0\n&quot;</span> % tuple(k) for k in titik)
+    return t + <span class="str">&quot;\nK_POINTS (automatic)\n  %d %d %d 0 0 0\n&quot;</span> % tuple(kisi)
+
+def jalankan(tahap, berkas, teks, exe=<span class="str">&quot;pw.x&quot;</span>, nk=1, untuk=None):
+    <span class="str">&quot;&quot;&quot;Menjalankan program QE. Bila hasilnya sudah ada di Drive dan masukannya sama, hitungan dilewati.
+    untuk = tahap berikutnya yang membaca fungsi gelombang dari disk mesin. Selama tahap itu belum selesai,
+    hitungan ini diulang pada sesi baru, karena disk mesinnya sudah kosong.&quot;&quot;&quot;</span>
+    folder, simpan = f&quot;{KERJA}/{tahap}&quot;, f&quot;{HASIL}/{tahap}&quot;
+    os.makedirs(folder, exist_ok=True); os.makedirs(simpan, exist_ok=True)
+    baca = lambda f: open(f, errors=<span class="str">&quot;replace&quot;</span>).read() if os.path.exists(f) else <span class="str">&quot;&quot;</span>
+    beres = lambda f: <span class="str">&quot;JOB DONE&quot;</span> in baca(f)
+    aman = untuk is None or beres(f&quot;{simpan}/{untuk}.out&quot;) or beres(f&quot;{folder}/{berkas}.out&quot;)
+    if baca(f&quot;{simpan}/{berkas}.in&quot;) == teks and beres(f&quot;{simpan}/{berkas}.out&quot;) and aman:
+        print(f&quot;   {berkas}: sudah pernah selesai, dipakai ulang&quot;)
+        return baca(f&quot;{simpan}/{berkas}.out&quot;)
+    open(f&quot;{folder}/{berkas}.in&quot;, <span class="str">&quot;w&quot;</span>).write(teks)
+    paralel = <span class="str">&quot;&quot;</span> if exe == <span class="str">&quot;dos.x&quot;</span> else f&quot;mpirun --oversubscribe -np {NP} &quot;
+    kelompok = f&quot;-nk {nk} &quot; if exe in (<span class="str">&quot;pw.x&quot;</span>, <span class="str">&quot;epsilon.x&quot;</span>) else <span class="str">&quot;&quot;</span>
+    print(f&quot;   {exe} {berkas} ...&quot;, flush=True)
+    t0 = lapor = time.time()
+    p = subprocess.Popen(f&quot;cd &#x27;{folder}&#x27; &amp;&amp; {paralel}{exe} {kelompok}-in {berkas}.in &gt; {berkas}.out 2&gt;&amp;1&quot;, shell=True)
+    while p.poll() is None:
+        time.sleep(2)
+        if time.time() - lapor &gt; 120:              <span class="kom"># laporan kemajuan setiap 2 menit</span>
+            lapor = time.time()
+            energi = re.findall(<span class="str">r&quot;!\s+total energy\s+=\s+(-?[\d.]+)&quot;</span>, baca(f&quot;{folder}/{berkas}.out&quot;))
+            print(f&quot;      {(lapor - t0) / 60:5.1f} menit, {len(energi)} SCF selesai&quot;, flush=True)
+    out = baca(f&quot;{folder}/{berkas}.out&quot;)
+    if nk &gt; 1 and <span class="str">&quot;no k-points&quot;</span> in out:            <span class="kom"># simetri tinggi: titik-k lebih sedikit daripada kelompoknya</span>
+        return jalankan(tahap, berkas, teks, exe, 1, untuk)
+    for f in glob.glob(f&quot;{folder}/*&quot;):             <span class="kom"># salin berkas hasil yang baru ke Drive</span>
+        if os.path.isfile(f) and os.path.getmtime(f) &gt;= t0 - 1:
+            shutil.copy2(f, simpan)
+    assert <span class="str">&quot;JOB DONE&quot;</span> in out, f&quot;{berkas} gagal:\n{out[-1500:]}&quot;
+    print(f&quot;      selesai dalam {(time.time() - t0) / 60:.1f} menit&quot;, flush=True)
+    return out
+
+def baca_pita(out):
+    <span class="str">&quot;Energi setiap pita (eV) di setiap titik-k.&quot;</span>
+    pita, kini = [], None
+    for baris in out.splitlines():
+        if re.match(<span class="str">r&quot;\s+k =.*bands \(ev\)&quot;</span>, baris):
+            kini = []; pita.append(kini)
+        elif kini is not None:
+            if any(s in baris for s in (<span class="str">&quot;Fermi&quot;</span>, <span class="str">&quot;highest&quot;</span>, <span class="str">&quot;Writing&quot;</span>, <span class="str">&quot;occupation numbers&quot;</span>, <span class="str">&quot;End of&quot;</span>, <span class="str">&quot;convergence&quot;</span>)):
+                kini = None
+            else:
+                kini.extend(float(v) for v in re.findall(<span class="str">r&quot;-?\d+\.\d+&quot;</span>, baris.replace(<span class="str">&quot;-&quot;</span>, <span class="str">&quot; -&quot;</span>)))
+    n = min(len(p) for p in pita)
+    return np.array([p[:n] for p in pita])
+
+def cari(pola, out):
+    <span class="str">&quot;Angka terakhir di keluaran yang cocok dengan pola.&quot;</span>
+    return float(re.findall(pola, out)[-1])
+
+ENERGI, ELEKTRON = <span class="str">r&quot;!\s+total energy\s+=\s+(-?[\d.]+)&quot;</span>, <span class="str">r&quot;number of electrons\s+=\s+([\d.]+)&quot;</span>
+</code></pre></div></details></li>
+<li id="kode-konvergensi"><h3>Uji konvergensi</h3><div class="cerita"><p>Sebelum menimbang, kita pastikan dulu timbangannya cukup teliti. Energi potong dan titik-k dinaikkan sedikit demi sedikit sampai energinya tidak berubah lagi.</p><p>Pilih nilai terkecil yang selisihnya sudah di bawah 1 mRy per atom. Lebih besar dari itu hanya menambah waktu.</p><p class="cek"><b>Yang dicek:</b> Kurvanya mendatar di daerah abu-abu sebelum nilai yang Anda pilih. Kalau belum, naikkan ECUTWFC atau kecilkan JARAK_K, lalu ulangi dari sel pengaturan.</p></div><details class="sumber"><summary>Lihat kode (17 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>at = KANDIDAT[0]
+kisi = kisi_k(at, <span class="str">&quot;relaks&quot;</span>)
+E = {}
+for ew in range(30, 61, 5):                        <span class="kom"># energi potong dinaikkan sedikit demi sedikit</span>
+    out = jalankan(<span class="str">&quot;uji&quot;</span>, f&quot;ecut{ew}&quot;, masukan_pw(at, <span class="str">&quot;scf&quot;</span>, f&quot;ecut{ew}&quot;, kisi, ecut=(ew, 8 * ew)), nk=bagi_k(np.prod(kisi) // 2))
+    E[ew] = cari(ENERGI, out) / len(at)
+Ek = {}
+for n in range(2, 8):                              <span class="kom"># titik-k dirapatkan sedikit demi sedikit</span>
+    out = jalankan(<span class="str">&quot;uji&quot;</span>, f&quot;k{n}&quot;, masukan_pw(at, <span class="str">&quot;scf&quot;</span>, f&quot;k{n}&quot;, (n, n, n)), nk=bagi_k(n ** 3 // 2))
+    Ek[n] = cari(ENERGI, out) / len(at)
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
+for a, d, nama in zip(ax, (E, Ek), (<span class="str">&quot;ecutwfc (Ry)&quot;</span>, <span class="str">&quot;n pada kisi n×n×n&quot;</span>)):
+    x, y = list(d), 1000 * (np.array(list(d.values())) - list(d.values())[-1])
+    a.plot(x, y, <span class="str">&quot;o-&quot;</span>); a.axhspan(-1, 1, color=<span class="str">&quot;0.9&quot;</span>, zorder=0)              <span class="kom"># daerah abu-abu = selisih di bawah 1 mRy</span>
+    a.set(xlabel=nama, ylabel=<span class="str">&quot;selisih energi (mRy/atom)&quot;</span>)
+plt.tight_layout(); plt.savefig(f&quot;{HASIL}/uji_konvergensi.png&quot;, dpi=200); plt.show()
+</code></pre></div></details></li>
+<li id="kode-relaks"><h3>Rapikan strukturnya dengan DFT</h3><p class="waktu">Waktu: 20 sampai 35 menit per kandidat</p><div class="cerita"><p>Tiga finalis dari ML sekarang dirapikan sekali lagi dengan DFT. Posisi atom dan ukuran selnya sama-sama boleh berubah. Prosesnya disebut <b>vc-relax</b>. Kandidat dengan energi terendah menjadi pemenangnya.</p><p>Koreksi <b>D3</b> ditambahkan, karena PBE melewatkan gaya tarik lemah antaratom yang berjauhan.</p><p class="cek"><b>Yang dicek:</b> Setiap kandidat konvergen, dan ukuran selnya tidak jauh dari data percobaan.</p></div><details class="sumber"><summary>Lihat kode (17 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>hasil = []
+for k, at in enumerate(KANDIDAT):
+    kisi = kisi_k(at, <span class="str">&quot;relaks&quot;</span>)
+    print(f&quot;kandidat {k}: {len(at)} atom, titik-k {kisi}&quot;)
+    out = jalankan(f&quot;relaks{k}&quot;, <span class="str">&quot;relaks&quot;</span>, masukan_pw(at, <span class="str">&quot;vc-relax&quot;</span>, f&quot;relaks{k}&quot;, kisi), nk=bagi_k(np.prod(kisi) // 2))
+    if <span class="str">&quot;End of BFGS&quot;</span> not in out or <span class="str">&quot;maximum number of steps&quot;</span> in out:
+        print(<span class="str">&quot;      belum konvergen, kandidat ini dilewati&quot;</span>); continue
+    akhir = read(f&quot;{HASIL}/relaks{k}/relaks.out&quot;, format=<span class="str">&quot;espresso-out&quot;</span>, index=-1)
+    pita = baca_pita(out)[-int(cari(<span class="str">r&quot;number of k points=\s+(\d+)&quot;</span>, out)):]
+    isi = round(cari(ELEKTRON, out)) // 2          <span class="kom"># tanpa SOC: satu pita memuat dua elektron</span>
+    hasil.append(dict(kandidat=k, E_eV_atom=akhir.get_potential_energy() / len(akhir),
+                      Eg_PBE=pita[:, isi].min() - pita[:, isi - 1].max(), volume=akhir.get_volume(), struktur=akhir))
+tabel = pd.DataFrame(hasil).sort_values(<span class="str">&quot;E_eV_atom&quot;</span>)
+tabel[<span class="str">&quot;selisih_meV_atom&quot;</span>] = 1000 * (tabel.E_eV_atom - tabel.E_eV_atom.min())
+write(f&quot;{HASIL}/akhir_dft.cif&quot;, tabel.iloc[0].struktur)                      <span class="kom"># pemenangnya = energi terendah</span>
+tabel.drop(columns=<span class="str">&quot;struktur&quot;</span>).to_csv(f&quot;{HASIL}/peringkat_dft.csv&quot;, index=False)
+print(tabel.drop(columns=<span class="str">&quot;struktur&quot;</span>).round(4).to_string(index=False))
+</code></pre></div></details></li>
+<li id="kode-scf"><h3>Cari kerapatan elektronnya</h3><p class="waktu">Waktu: 10 menit</p><div class="cerita"><p>Struktur pemenang dihitung lagi dengan titik-k yang lebih rapat dan dengan <b>SOC</b>, yaitu pengaruh gerak elektron terhadap spinnya. Pengaruh ini besar pada unsur berat seperti Sn, Pb, dan I, sehingga tidak boleh dilewatkan.</p><p>Hasil tahap ini adalah kerapatan elektron. Semua tahap berikutnya memakainya.</p><p class="cek"><b>Yang dicek:</b> Energi total tercetak, dan jumlah elektronnya sesuai dengan unsur penyusunnya.</p></div><details class="sumber"><summary>Lihat kode (5 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>at = read(f&quot;{HASIL}/akhir_dft.cif&quot;)
+kisi = kisi_k(at, <span class="str">&quot;scf&quot;</span>)
+out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;scf&quot;</span>, masukan_pw(at, <span class="str">&quot;scf&quot;</span>, <span class="str">&quot;soc&quot;</span>, kisi, soc=True), nk=bagi_k(np.prod(kisi) // 2), untuk=<span class="str">&quot;pdos&quot;</span>)
+NISI = round(cari(ELEKTRON, out))                  <span class="kom"># dengan SOC: satu pita memuat satu elektron</span>
+print(<span class="str">&quot;energi total %.6f Ry, %d elektron&quot;</span> % (cari(ENERGI, out), NISI))
+</code></pre></div></details></li>
+<li id="kode-pita"><h3>Gambar struktur pita</h3><p class="waktu">Waktu: 8 menit</p><div class="cerita"><p>Kita berjalan menyusuri zona Brillouin dan mencatat energi elektron di sepanjang jalan. Jarak antara puncak pita bawah dan dasar pita atas adalah <b>celah pita</b>.</p><p>Warna garis menunjukkan orbital yang paling banyak menyusun pita di titik itu. Kode ini untuk semikonduktor dan isolator, bukan logam.</p><p class="cek"><b>Yang dicek:</b> Celahnya lebih kecil daripada percobaan. Ini wajar, karena PBE memang cenderung mengecilkan celah pita.</p></div><details class="sumber"><summary>Lihat kode (43 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>jalur = at.cell.bandpath(npoints=120, eps=2e-2)    <span class="kom"># lintasan zona Brillouin dipilih otomatis dari bentuk selnya</span>
+out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;pita&quot;</span>, masukan_pw(at, <span class="str">&quot;bands&quot;</span>, <span class="str">&quot;soc&quot;</span>, soc=True, nbnd=NISI + 20, titik=jalur.kpts), nk=bagi_k(120), untuk=<span class="str">&quot;proyeksi&quot;</span>)
+E = baca_pita(out)
+iv, ic = E[:, NISI - 1].argmax(), E[:, NISI].argmin()
+VBM, EG = E[iv, NISI - 1], E[ic, NISI] - E[iv, NISI - 1]
+print(f&quot;Eg PBE+SOC = {EG:.3f} eV ({<span class="str">&#x27;langsung&#x27;</span> if iv == ic else <span class="str">&#x27;tidak langsung&#x27;</span>})&quot;)
+print(<span class="str">&quot;VBM di k =&quot;</span>, jalur.kpts[iv].round(3), <span class="str">&quot;  CBM di k =&quot;</span>, jalur.kpts[ic].round(3))
+
+<span class="kom"># Orbital apa yang menyusun setiap pita?</span>
+pr = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;proyeksi&quot;</span>, <span class="str">&quot;&amp;PROJWFC\n  prefix = &#x27;soc&#x27;, outdir = &#x27;./out/&#x27;, lsym = .false.,\n&quot;</span>
+              <span class="str">&quot;  filpdos = &#x27;pitaproj&#x27;, DeltaE = 0.1, ngauss = 0, degauss = 0.01\n/\n&quot;</span>, exe=<span class="str">&quot;projwfc.x&quot;</span>)
+orbital = {int(n): f&quot;{u}-{<span class="str">&#x27;spdf&#x27;</span>[int(l)]}&quot; for n, u, l in
+           re.findall(<span class="str">r&quot;state #\s*(\d+): atom\s+\d+\s*\((\w+)\s*\), wfc\s+\d+\s*\(l=(\d)&quot;</span>, pr)}
+W = {o: np.zeros(E.shape) for o in sorted(set(orbital.values()))}
+for ik, blok in enumerate(re.split(<span class="str">r&quot;\n\s*k =\s&quot;</span>, pr)[1:]):
+    for ib, isi in enumerate(re.split(<span class="str">r&quot;=+ e\(\s*\d+\) =&quot;</span>, blok)[1:E.shape[1] + 1]):
+        for w, n in re.findall(<span class="str">r&quot;([\d.]+)\*\[#\s*(\d+)\]&quot;</span>, isi.split(<span class="str">&quot;|psi|^2&quot;</span>)[0]):
+            W[orbital[int(n)]][ik, ib] += float(w)
+utama = sorted(W, key=lambda o: -W[o][:, NISI - 6:NISI + 6].sum())[:3]       <span class="kom"># tiga orbital terbesar di dekat celah</span>
+warna = np.array([<span class="str">&quot;#257de0&quot;</span>, <span class="str">&quot;#f47230&quot;</span>, <span class="str">&quot;#00a37a&quot;</span>])
+
+from matplotlib.collections import LineCollection
+x, X, label = jalur.get_linear_kpoint_axis()
+fig, ax = plt.subplots(figsize=(5.4, 6))
+for j in range(E.shape[1]):
+    titik = np.column_stack([x, E[:, j] - VBM])
+    ruas = np.stack([titik[:-1], titik[1:]], axis=1)[np.diff(x) &gt; 1e-8]      <span class="kom"># lewati lompatan lintasan</span>
+    bobot = np.array([W[o][:-1, j] for o in utama])[:, np.diff(x) &gt; 1e-8]
+    ax.add_collection(LineCollection(ruas, colors=warna[bobot.argmax(axis=0)], linewidths=1.6))
+for v in X:
+    ax.axvline(v, color=<span class="str">&quot;k&quot;</span>, lw=0.8, ls=<span class="str">&quot;:&quot;</span>)
+ax.axhline(0, color=<span class="str">&quot;k&quot;</span>, lw=0.8, ls=<span class="str">&quot;--&quot;</span>)
+ax.set(xlim=(x[0], x[-1]), ylim=(-5, 5), ylabel=<span class="str">&quot;E − E$_{VBM}$ (eV)&quot;</span>, title=f&quot;{NAMA}, Eg = {EG:.2f} eV (PBE+SOC)&quot;)
+tanda = {}                                         <span class="kom"># titik lompat punya dua nama, misalnya X|M</span>
+for v, l in zip(X.round(6), label):
+    tanda[v] = f&quot;{tanda[v]}|{l}&quot; if v in tanda else l
+ax.set_xticks(list(tanda)); ax.set_xticklabels([l.replace(<span class="str">&quot;G&quot;</span>, <span class="str">&quot;Γ&quot;</span>) for l in tanda.values()])
+for o, w in zip(utama, warna):
+    ax.plot([], [], color=w, lw=3, label=o)
+ax.legend(loc=<span class="str">&quot;upper left&quot;</span>)
+plt.tight_layout(); plt.savefig(f&quot;{HASIL}/pita.png&quot;, dpi=300); plt.show()
+json.dump(dict(NISI=NISI, VBM=float(VBM), EG=float(EG), k_vbm=jalur.kpts[iv].tolist(), k_cbm=jalur.kpts[ic].tolist()),
+          open(f&quot;{HASIL}/tepi_pita.json&quot;, <span class="str">&quot;w&quot;</span>), indent=1)
+</code></pre></div></details></li>
+<li id="kode-massa"><h3>Hitung massa efektif dan energi ikat eksiton</h3><div class="cerita"><p>Semakin tajam lengkungan pita, semakin ringan elektronnya terasa. Kita mengambil beberapa titik yang sangat rapat di sekitar tepi pita, lalu mencocokkannya dengan parabola.</p><p>Dua massa itu digabung menjadi <b>massa tereduksi</b>, dan dari situ diperoleh perkiraan energi ikat eksiton dengan model Wannier-Mott. EPS di sini masih angka perkiraan. Tahap terakhir akan menghitungnya sendiri.</p><p class="cek"><b>Yang dicek:</b> Tidak ada tulisan PERHATIAN. Tulisan itu muncul kalau tepi pitanya tidak berada di titik simetri, dan massanya tidak boleh dipakai.</p></div><details class="sumber"><summary>Lihat kode (24 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>DK, N = 0.01, 6                                    <span class="kom"># jarak antartitik (1/Å) dan banyaknya titik di tiap arah</span>
+HBAR2_2M = 3.80998                                 <span class="kom"># ħ²/2m0 dalam eV Å²</span>
+EPS = 6.2                                          <span class="kom"># permitivitas perkiraan, ganti dengan nilai bahan Anda</span>
+tepi = json.load(open(f&quot;{HASIL}/tepi_pita.json&quot;))
+balik = 2 * np.pi * np.linalg.inv(at.cell.array).T
+titik = []
+for nama in (<span class="str">&quot;k_vbm&quot;</span>, <span class="str">&quot;k_cbm&quot;</span>):
+    k0 = np.round(2 * np.array(tepi[nama])) / 2    <span class="kom"># titik simetri terdekat, misalnya Γ atau R</span>
+    if np.linalg.norm((k0 - tepi[nama]) @ balik) &gt; 0.1:
+        print(f&quot;PERHATIAN: {nama} jauh dari titik simetri, jadi massa dari sel ini tidak berlaku&quot;)
+    titik += [k0 + n * DK * np.eye(3)[j] @ at.cell.array.T / (2 * np.pi) for j in range(3) for n in range(N + 1)]
+out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;massa&quot;</span>, masukan_pw(at, <span class="str">&quot;bands&quot;</span>, <span class="str">&quot;soc&quot;</span>, soc=True, nbnd=NISI + 8, titik=titik), nk=bagi_k(len(titik)))
+E, k2, m = baca_pita(out), (np.arange(N + 1) * DK) ** 2, {}
+for a, (nama, i) in enumerate(((<span class="str">&quot;hole&quot;</span>, NISI - 2), (<span class="str">&quot;elektron&quot;</span>, NISI))):
+    balik_m = []
+    for j in range(3):
+        e = E[(3 * a + j) * (N + 1):(3 * a + j + 1) * (N + 1), i:i + 2].mean(axis=1)     <span class="kom"># rata-rata pasangan pita SOC</span>
+        c = np.polyfit(k2, e, 2)[1]                <span class="kom"># E = E0 + c k² + d k⁴</span>
+        balik_m.append((-c if nama == <span class="str">&quot;hole&quot;</span> else c) / HBAR2_2M)
+    m[nama] = 3 / sum(balik_m)
+    print(f&quot;massa {nama}: {m[nama]:.3f} m0, arah x y z:&quot;, np.round(1 / np.array(balik_m), 3))
+MU = m[<span class="str">&quot;hole&quot;</span>] * m[<span class="str">&quot;elektron&quot;</span>] / (m[<span class="str">&quot;hole&quot;</span>] + m[<span class="str">&quot;elektron&quot;</span>])
+print(f&quot;massa tereduksi {MU:.3f} m0, energi ikat eksiton {13605.693 * MU / EPS ** 2:.1f} meV bila eps = {EPS}&quot;)
+json.dump(dict(m, mu=MU), open(f&quot;{HASIL}/massa_efektif.json&quot;, <span class="str">&quot;w&quot;</span>), indent=1)
+</code></pre></div></details></li>
+<li id="kode-dos"><h3>Hitung rapat keadaan</h3><p class="waktu">Waktu: 36 menit</p><div class="cerita"><p>Kalau struktur pita adalah denah kursi sebuah gedung, <b>rapat keadaan</b> (DOS) adalah jumlah kursi di setiap lantai. Bagian yang kosong di tengahnya adalah celah pita.</p><p>Tahap ini memakai titik-k yang jauh lebih rapat supaya kurvanya halus. pDOS memisahkan sumbangan setiap unsur dan orbital.</p><p class="cek"><b>Yang dicek:</b> Daerah kosongnya kira-kira selebar celah pada struktur pita. Tepinya bisa terlihat landai karena jumlah keadaan di sana sedikit.</p></div><details class="sumber"><summary>Lihat kode (21 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>kisi = kisi_k(at, <span class="str">&quot;dos&quot;</span>)
+jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;nscf&quot;</span>, masukan_pw(at, <span class="str">&quot;nscf&quot;</span>, <span class="str">&quot;soc&quot;</span>, kisi, soc=True, nbnd=NISI + 40, tetra=True),
+         nk=bagi_k(np.prod(kisi) // 2), untuk=<span class="str">&quot;pdos&quot;</span>)
+rentang = f&quot;Emin = {VBM - 8:.2f}, Emax = {VBM + 8:.2f}, DeltaE = 0.02&quot;
+jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;dos&quot;</span>, f&quot;&amp;DOS\n  prefix = &#x27;soc&#x27;, outdir = &#x27;./out/&#x27;, fildos = &#x27;total.dos&#x27;,\n  {rentang}\n/\n&quot;, exe=<span class="str">&quot;dos.x&quot;</span>)
+jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;pdos&quot;</span>, f&quot;&amp;PROJWFC\n  prefix = &#x27;soc&#x27;, outdir = &#x27;./out/&#x27;, filpdos = &#x27;pdos&#x27;,\n  {rentang}, ngauss = 0, degauss = 0.003\n/\n&quot;, exe=<span class="str">&quot;projwfc.x&quot;</span>)
+total, pdos = np.loadtxt(f&quot;{HASIL}/soc/total.dos&quot;), {}
+for f in glob.glob(f&quot;{HASIL}/soc/pdos.pdos_atm#*&quot;):
+    unsur, l = re.search(<span class="str">r&quot;atm#\d+\((\w+)\)_wfc#\d+\(([spdf])&quot;</span>, f).groups()
+    d = np.loadtxt(f)
+    pdos[f&quot;{unsur}-{l}&quot;] = pdos.get(f&quot;{unsur}-{l}&quot;, 0) + d[:, 1]
+energi = d[:, 0] - VBM
+dekat = abs(energi) &lt; 5
+fig, ax = plt.subplots(figsize=(6.6, 4.6))
+ax.fill_between(total[:, 0] - VBM, total[:, 1], color=<span class="str">&quot;0.86&quot;</span>, label=<span class="str">&quot;total&quot;</span>)
+for o in sorted(pdos, key=lambda o: -pdos[o][dekat].max())[:4]:
+    ax.plot(energi, pdos[o], lw=1.8, label=o)
+ax.axvline(0, color=<span class="str">&quot;k&quot;</span>, lw=1, ls=<span class="str">&quot;--&quot;</span>)
+ax.set(xlim=(-6, 6), ylim=(0, 1.2 * total[abs(total[:, 0] - VBM) &lt; 6, 1].max()), xlabel=<span class="str">&quot;E − E$_{VBM}$ (eV)&quot;</span>, ylabel=<span class="str">&quot;DOS (keadaan/eV)&quot;</span>, title=NAMA)
+ax.legend(); plt.tight_layout(); plt.savefig(f&quot;{HASIL}/dos.png&quot;, dpi=300); plt.show()
+pd.DataFrame({<span class="str">&quot;E_eV&quot;</span>: energi, **pdos}).to_csv(f&quot;{HASIL}/pdos.csv&quot;, index=False)
+</code></pre></div></details></li>
+<li id="kode-optik"><h3>Hitung sifat optik</h3><p class="waktu">Waktu: 75 menit</p><div class="cerita"><p>Terakhir, kita menghitung bagaimana bahan menyerap dan memantulkan cahaya. Hasilnya permitivitas, koefisien absorpsi, indeks bias, dan reflektivitas. Permitivitas ini lalu dipakai untuk menghitung ulang energi ikat eksiton.</p><p>Kalau Anda mengisi EG_EKSPERIMEN, spektrumnya digeser agar celahnya sama dengan percobaan. Pergeseran ini disebut <b>scissor</b>. Celahnya jadi masukan dari percobaan, bukan hasil ramalan DFT, dan harus ditulis begitu di laporan.</p><p class="cek"><b>Yang dicek:</b> Absorpsinya hampir nol di bawah celah pita. Efek eksiton tidak ada di spektrum ini.</p></div><details class="sumber"><summary>Lihat kode (45 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>ECUT_NC, N_OPTIK, PITA_KOSONG = 80.0, 8, 60        <span class="kom"># epsilon.x tidak menerima PAW, jadi dipakai pseudopotensial lain</span>
+def masukan_nc(calc, kartu_k, nbnd=None):
+    baris = []
+    for u in UNSUR:
+        f = f&quot;{PSEUDO}/{u}_nc.upf&quot;
+        if not os.path.exists(f):
+            r = urllib.request.urlopen(f&quot;http://www.pseudo-dojo.org/pseudos/nc-fr-04_pbe_standard/{u}.upf.gz&quot;).read()
+            open(f, <span class="str">&quot;wb&quot;</span>).write(gzip.decompress(r) if r[:2] == <span class="str">b&quot;\x1f\x8b&quot;</span> else r)
+        baris.append(f&quot;  {u} {at.get_masses()[at.get_chemical_symbols().index(u)]:.3f} {u}_nc.upf\n&quot;)
+    return (f&quot;&amp;CONTROL\n  calculation = &#x27;{calc}&#x27;, prefix = &#x27;nc&#x27;, pseudo_dir = &#x27;{PSEUDO}/&#x27;, outdir = &#x27;./out/&#x27;, disk_io = &#x27;low&#x27;\n/\n&quot;
+            f&quot;&amp;SYSTEM\n  ibrav = 0, nat = {len(at)}, ntyp = {len(UNSUR)}, ecutwfc = {ECUT_NC}, ecutrho = {4 * ECUT_NC},\n&quot;
+            <span class="str">&quot;  occupations = &#x27;fixed&#x27;, noncolin = .true., lspinorb = .true.\n&quot;</span>
+            + (f&quot;  nbnd = {nbnd}, nosym = .true., noinv = .true.\n&quot; if nbnd else <span class="str">&quot;&quot;</span>) + <span class="str">&quot;/\n&amp;ELECTRONS\n  conv_thr = 1.0d-8\n&quot;</span>
+            + (<span class="str">&quot;  diago_full_acc = .true., diago_thr_init = 1.0d-8\n&quot;</span> if nbnd else <span class="str">&quot;&quot;</span>) + <span class="str">&quot;/\nATOMIC_SPECIES\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(baris)
+            + <span class="str">&quot;CELL_PARAMETERS angstrom\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">&quot;  %.9f %.9f %.9f\n&quot;</span> % tuple(v) for v in at.cell.array)
+            + <span class="str">&quot;ATOMIC_POSITIONS crystal\n&quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">&quot;  %s %.9f %.9f %.9f\n&quot;</span> % (s, *p) for s, p in
+                                                     zip(at.get_chemical_symbols(), at.get_scaled_positions())) + kartu_k)
+
+kisi = kisi_k(at, <span class="str">&quot;scf&quot;</span>)
+out = jalankan(<span class="str">&quot;optik&quot;</span>, <span class="str">&quot;scf&quot;</span>, masukan_nc(<span class="str">&quot;scf&quot;</span>, <span class="str">&quot;K_POINTS automatic\n  %d %d %d 0 0 0\n&quot;</span> % kisi), nk=bagi_k(np.prod(kisi) // 2), untuk=<span class="str">&quot;eps&quot;</span>)
+n_isi, r = round(cari(ELEKTRON, out)), range(N_OPTIK)
+q = [(np.array([a, b, c]) + 0.5) / N_OPTIK for a in range(N_OPTIK // 2) for b in r for c in r]
+kartu = f&quot;K_POINTS crystal\n{len(q)}\n&quot; + <span class="str">&quot;&quot;</span>.join(<span class="str">&quot;  %.8f %.8f %.8f 1.0\n&quot;</span> % tuple(v) for v in q)
+jalankan(<span class="str">&quot;optik&quot;</span>, <span class="str">&quot;nscf&quot;</span>, masukan_nc(<span class="str">&quot;nscf&quot;</span>, kartu, nbnd=n_isi + PITA_KOSONG), nk=bagi_k(len(q)), untuk=<span class="str">&quot;eps&quot;</span>)
+jalankan(<span class="str">&quot;optik&quot;</span>, <span class="str">&quot;eps&quot;</span>, <span class="str">&quot;&amp;INPUTPP\n  outdir = &#x27;./out/&#x27;, prefix = &#x27;nc&#x27;, calculation = &#x27;eps&#x27;\n/\n&amp;ENERGY_GRID\n&quot;</span>
+         <span class="str">&quot;  smeartype = &#x27;gauss&#x27;, intersmear = 0.1, wmin = 0.0, wmax = 30.0, nw = 3001\n/\n&quot;</span>, exe=<span class="str">&quot;epsilon.x&quot;</span>, nk=bagi_k(len(q)))
+e1, e2 = (np.loadtxt(f&quot;{HASIL}/optik/{f}_nc.dat&quot;) for f in (<span class="str">&quot;epsr&quot;</span>, <span class="str">&quot;epsi&quot;</span>))
+w, e1, e2 = e2[:, 0], e1[:, 1:4].mean(axis=1), e2[:, 1:4].mean(axis=1)
+if EG_EKSPERIMEN:                                  <span class="kom"># scissor: geser celah ke nilai percobaan, lalu hitung ulang e1</span>
+    e2 = np.interp(w - (EG_EKSPERIMEN - EG), w, e2, left=0)
+    ganjil = lambda i: np.arange(len(w)) % 2 != i % 2                        <span class="kom"># Kramers-Kronig, cara Maclaurin</span>
+    e1 = np.array([1 + 4 / np.pi * (w[1] - w[0]) * np.sum((w * e2)[ganjil(i)] / (w[ganjil(i)] ** 2 - v ** 2)) for i, v in enumerate(w)])
+mutlak = np.hypot(e1, e2)
+n, k = np.sqrt((mutlak + e1) / 2), np.sqrt(np.maximum(mutlak - e1, 0) / 2)
+optik = pd.DataFrame(dict(E_eV=w, eps1=e1, eps2=e2, n=n, k=k, alpha_per_cm=2 * w * k / 1973.27 * 1e8,
+                          R=((n - 1) ** 2 + k ** 2) / ((n + 1) ** 2 + k ** 2)))
+optik.to_csv(f&quot;{HASIL}/optik.csv&quot;, index=False)
+fig, ax = plt.subplots(2, 2, figsize=(10, 7))
+for a, kolom, judul in zip(ax.flat, ([<span class="str">&quot;eps1&quot;</span>, <span class="str">&quot;eps2&quot;</span>], [<span class="str">&quot;alpha_per_cm&quot;</span>], [<span class="str">&quot;n&quot;</span>, <span class="str">&quot;k&quot;</span>], [<span class="str">&quot;R&quot;</span>]),
+                           (<span class="str">&quot;Fungsi dielektrik&quot;</span>, <span class="str">&quot;Koefisien absorpsi (1/cm)&quot;</span>, <span class="str">&quot;Indeks bias dan k&quot;</span>, <span class="str">&quot;Reflektivitas&quot;</span>)):
+    optik.plot(<span class="str">&quot;E_eV&quot;</span>, kolom, ax=a, xlim=(0, 6), xlabel=<span class="str">&quot;Energi foton (eV)&quot;</span>, title=judul)
+plt.tight_layout(); plt.savefig(f&quot;{HASIL}/optik.png&quot;, dpi=300); plt.show()
+
+mu, eps = json.load(open(f&quot;{HASIL}/massa_efektif.json&quot;))[<span class="str">&quot;mu&quot;</span>], e1[0]
+print(f&quot;permitivitas {eps:.2f}, energi ikat eksiton {13605.693 * mu / eps ** 2:.1f} meV, jari-jari {0.0529177 * eps / mu:.1f} nm&quot;)
+</code></pre></div></details></li>
+</ol></main><footer class="kaki"><div><p>Semua animasi dihitung langsung di peramban ini, bukan rekaman. Sistemnya sengaja dibuat kecil (satu dimensi, dua dimensi, atau model tight-binding) supaya bisa diubah-ubah seketika. Polanya sama dengan perhitungan sungguhan, tetapi angkanya jangan dikutip sebagai hasil DFT.</p><p>Rujukan: Hohenberg dan Kohn (1964); Kohn dan Sham (1965); Perdew, Burke, dan Ernzerhof (1996); Monkhorst dan Pack (1976); Blöchl (1994); Grimme dkk. (2010). Parameter tight-binding Si dan GaAs dari Vogl, Hjalmarson, dan Dow (1983). Lanjut ke <a href="ml.html">machine learning untuk atom</a>.</p><p class="pembuat">Dibuat oleh Wahyu Satria Nusantara</p></div></footer>
 <div class="tanda-air" aria-hidden="true">Dibuat oleh Wahyu Satria Nusantara</div>
 </body>
 </html>
