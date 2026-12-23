@@ -235,7 +235,7 @@
 </div>
 <div class="coba"><p>Sebelum percaya hasilnya, lakukan uji konvergensi. Naikkan ecutwfc sampai energi per atom berubah kurang dari 1 mRy, lalu lakukan hal yang sama untuk kisi titik-k.</p></div>
 </div></div><details class="kamus"><summary>Definisi dan arti simbol</summary><div class="definisi"><h4>Definisi</h4><dl><div><dt><dfn>Namelist</dfn></dt><dd>Kelompok parameter yang diawali tanda & dan ditutup garis miring, misalnya <code>&amp;SYSTEM</code>.</dd></div><div><dt><dfn>Kartu</dfn></dt><dd>Bagian setelah namelist yang memuat data berbentuk daftar, misalnya <code>ATOMIC_POSITIONS</code> dan <code>K_POINTS</code>.</dd></div><div><dt><dfn>scf</dfn></dt><dd>Perhitungan swakonsisten untuk memperoleh kerapatan dan energi keadaan dasar.</dd></div><div><dt><dfn>nscf dan bands</dfn></dt><dd>Perhitungan orbital dengan potensial tetap dari hasil scf. nscf memakai kisi titik-k, sedangkan bands memakai lintasan-k.</dd></div></dl></div></details></section>
-<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang semua konsep tadi dipakai untuk bahan sungguhan. Ada sepuluh tahap, dan setiap tahap memakai hasil tahap sebelumnya. Mulailah dari <a href="ml.html#kode">runutan machine learning</a> kalau strukturnya masih perlu dicari.</p><p>Waktu yang tertulis berasal dari satu perhitungan sel 12 atom di Colab CPU 8 inti. Bahan Anda bisa lebih cepat atau lebih lama.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/dft.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/dft.ipynb" download>Unduh notebook</a></p></div></section>
+<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang semua konsep tadi dipakai untuk bahan sungguhan. Masukannya CIF milik Anda, dan jalur zona Brillouin-nya Anda isi sendiri di tahap 3. Ada sebelas tahap, dan setiap tahap memakai hasil tahap sebelumnya. Mulailah dari <a href="ml.html#kode">runutan machine learning</a> kalau strukturnya masih perlu dicari.</p><p>Waktu yang tertulis berasal dari satu perhitungan sel 12 atom di Colab CPU 8 inti. Bahan Anda bisa lebih cepat atau lebih lama.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/dft.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/dft.ipynb" download>Unduh notebook</a></p></div></section>
 <ol class="runutan"><li id="kode-pasang"><h3>Pasang Quantum ESPRESSO</h3><div class="cerita"><p>Quantum ESPRESSO adalah program gratis yang menyelesaikan persamaan Kohn-Sham. Kita mengambil versi 7.6 yang sudah jadi, jadi tidak perlu merakitnya sendiri.</p><p>Program ini berjalan di CPU. Di Colab, pilih runtime CPU, dan nyalakan High-RAM kalau tersedia. GPU tidak terpakai di sini.</p><p class="cek"><b>Yang dicek:</b> Berkas pw.x muncul di daftar, lalu Drive tersambung.</p></div><details class="sumber"><summary>Lihat kode (7 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code><span class="kom"># Runtime: CPU, dengan High-RAM bila ada. Quantum ESPRESSO 7.6 diambil dari conda-forge.</span>
 !mkdir -p /content/mm &amp;&amp; curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C /content/mm bin/micromamba
 ![ -x /content/qe/bin/pw.x ] || /content/mm/bin/micromamba create -y -q -r /content/mamba -p /content/qe -c conda-forge qe=7.6 openmpi &gt; /dev/null 2&gt;&amp;1
@@ -244,25 +244,29 @@
 from google.colab import drive
 drive.mount(<span class="str">&quot;/content/drive&quot;</span>)
 </code></pre></div></details></li>
-<li id="kode-atur"><h3>Masukkan struktur dan parameternya</h3><div class="cerita"><p>Semua yang perlu Anda ubah ada di bagian atas sel ini: nama bahan, energi potong, dan kerapatan titik-k. Sisanya biasanya dibiarkan.</p><p>Struktur diambil dari hasil tahap ML. Kalau belum ada, kodenya memakai CIF Anda. Kalau CIF juga tidak ada, dipakai contoh CsPbBr₃. <b>Pseudopotensial</b> diunduh otomatis. Untuk unsur yang belum terdaftar, kodenya akan memberi tahu apa yang harus ditambahkan.</p><p class="cek"><b>Yang dicek:</b> Jumlah kandidat dan daftar unsurnya benar.</p></div><details class="sumber"><summary>Lihat kode (42 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, re, glob, gzip, json, shutil, subprocess, time, urllib.request
+<li id="kode-atur"><h3>Masukkan CIF dan parameternya</h3><div class="cerita"><p>Isi NAMA, lalu jalankan selnya dan pilih CIF lewat tombol <b>Choose Files</b>. Kalau CIF-nya sudah dimasukkan di notebook ML dengan NAMA yang sama, tombolnya tidak muncul lagi.</p><p>MULAI menentukan titik berangkatnya. Pilih <code>"cif"</code> untuk langsung memakai CIF Anda, atau <code>"ml"</code> untuk memakai kandidat dari notebook ML.</p><p>Kisi titik-k boleh diisi sendiri di KISI, misalnya <code>relaks=(6, 6, 6)</code>. Kalau dibiarkan None, kisinya dihitung dari ukuran sel. <b>Pseudopotensial</b> diunduh otomatis sesuai unsur di CIF.</p><p>CIF hasil percobaan kadang berisi posisi yang terisi sebagian, misalnya separuh Br dan separuh I di tempat yang sama. DFT butuh satu atom utuh di setiap tempat, jadi CIF seperti itu ditolak dan perlu ditata dulu.</p><p class="cek"><b>Yang dicek:</b> Rumus kimia, jumlah atom, ukuran kisi, dan kisi titik-k yang tercetak sudah benar.</p></div><details class="sumber"><summary>Lihat kode (75 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, re, glob, gzip, json, shutil, subprocess, time, urllib.request
 import numpy as np, pandas as pd
 import matplotlib.pyplot as plt
-from ase import Atoms
 from ase.io import read, write
 
-NAMA = <span class="str">&quot;CsPbBr3&quot;</span>                                   <span class="kom"># samakan dengan notebook ML</span>
-CIF = <span class="str">&quot;/content/bahan.cif&quot;</span>                         <span class="kom"># hanya dipakai bila tidak ada kandidat dari notebook ML</span>
+NAMA = <span class="str">&quot;bahan_saya&quot;</span>                                <span class="kom"># satu nama untuk satu CIF, samakan dengan notebook ML</span>
+CIF = <span class="str">&quot;&quot;</span>                                           <span class="kom"># kosong = pilih berkas lewat tombol, atau isi &quot;/content/drive/MyDrive/bahan.cif&quot;</span>
+MULAI = <span class="str">&quot;cif&quot;</span>                                      <span class="kom"># &quot;cif&quot; = langsung dari CIF Anda, &quot;ml&quot; = dari kandidat notebook ML</span>
+ECUTWFC, ECUTRHO = 50.0, 400.0                     <span class="kom"># Ry, pastikan lewat uji konvergensi</span>
+KISI = dict(relaks=None, scf=None, dos=None)       <span class="kom"># kisi titik-k, isi manual misalnya relaks=(6, 6, 6)</span>
+JARAK_K = dict(relaks=0.25, scf=0.165, dos=0.10)   <span class="kom"># 1/Å, dipakai bila KISI di atas None. Makin kecil makin rapat</span>
+EG_EKSPERIMEN = None                               <span class="kom"># eV, isi untuk koreksi scissor pada sifat optik, misalnya 2.3</span>
+
 HASIL = f&quot;/content/drive/MyDrive/dft_ml/{NAMA}&quot;    <span class="kom"># hasil disimpan di Drive</span>
 KERJA = f&quot;/content/kerja/{NAMA}&quot;                   <span class="kom"># disk mesin Colab: cepat, tetapi hilang saat sesi berakhir</span>
 PSEUDO = <span class="str">&quot;/content/pseudo&quot;</span>
-ECUTWFC, ECUTRHO = 50.0, 400.0                     <span class="kom"># Ry, pastikan lewat uji konvergensi</span>
-JARAK_K = dict(relaks=0.25, scf=0.165, dos=0.10)   <span class="kom"># 1/Å, makin kecil makin rapat titik-k-nya</span>
-EG_EKSPERIMEN = None                               <span class="kom"># eV, isi untuk koreksi scissor pada sifat optik, misalnya 2.3</span>
 
-<span class="kom"># Pseudopotensial PAW. Unsur lain: cari nama berkasnya di pseudopotentials.quantum-espresso.org, lalu tambahkan.</span>
-PP = {<span class="str">&quot;H&quot;</span>: <span class="str">&quot;H.pbe-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;C&quot;</span>: <span class="str">&quot;C.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;N&quot;</span>: <span class="str">&quot;N.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>,
-      <span class="str">&quot;Cl&quot;</span>: <span class="str">&quot;Cl.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Br&quot;</span>: <span class="str">&quot;Br.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;I&quot;</span>: <span class="str">&quot;I.pbe-n-kjpaw_psl.1.0.0.UPF&quot;</span>,
-      <span class="str">&quot;Cs&quot;</span>: <span class="str">&quot;Cs.pbe-spn-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Sn&quot;</span>: <span class="str">&quot;Sn.pbe-dn-kjpaw_psl.1.0.0.UPF&quot;</span>, <span class="str">&quot;Pb&quot;</span>: <span class="str">&quot;Pb.pbe-dn-kjpaw_psl.1.0.0.UPF&quot;</span>}
+<span class="kom"># Pseudopotensial PAW dari pslibrary. Unsur lain: cari jenisnya di pseudopotentials.quantum-espresso.org</span>
+JENIS = dict(H=<span class="str">&quot;&quot;</span>, C=<span class="str">&quot;n-&quot;</span>, N=<span class="str">&quot;n-&quot;</span>, Cl=<span class="str">&quot;n-&quot;</span>, Br=<span class="str">&quot;n-&quot;</span>, I=<span class="str">&quot;n-&quot;</span>, Cs=<span class="str">&quot;spn-&quot;</span>, Sn=<span class="str">&quot;dn-&quot;</span>, Pb=<span class="str">&quot;dn-&quot;</span>,
+             Li=<span class="str">&quot;sl-&quot;</span>, Na=<span class="str">&quot;spn-&quot;</span>, K=<span class="str">&quot;spn-&quot;</span>, Rb=<span class="str">&quot;spn-&quot;</span>, Mg=<span class="str">&quot;spnl-&quot;</span>, Ca=<span class="str">&quot;spn-&quot;</span>, Sr=<span class="str">&quot;spn-&quot;</span>, Ba=<span class="str">&quot;spn-&quot;</span>, B=<span class="str">&quot;n-&quot;</span>, Al=<span class="str">&quot;n-&quot;</span>,
+             Ga=<span class="str">&quot;dn-&quot;</span>, In=<span class="str">&quot;dn-&quot;</span>, Tl=<span class="str">&quot;dn-&quot;</span>, Si=<span class="str">&quot;n-&quot;</span>, Ge=<span class="str">&quot;dn-&quot;</span>, P=<span class="str">&quot;n-&quot;</span>, As=<span class="str">&quot;n-&quot;</span>, Sb=<span class="str">&quot;n-&quot;</span>, Bi=<span class="str">&quot;dn-&quot;</span>, O=<span class="str">&quot;n-&quot;</span>, S=<span class="str">&quot;n-&quot;</span>,
+             Se=<span class="str">&quot;n-&quot;</span>, Te=<span class="str">&quot;n-&quot;</span>, F=<span class="str">&quot;n-&quot;</span>, Ti=<span class="str">&quot;spn-&quot;</span>, Zr=<span class="str">&quot;spn-&quot;</span>, Cu=<span class="str">&quot;dn-&quot;</span>, Ag=<span class="str">&quot;n-&quot;</span>, Au=<span class="str">&quot;n-&quot;</span>, Zn=<span class="str">&quot;dnl-&quot;</span>, Cd=<span class="str">&quot;n-&quot;</span>)
+PP = {u: f&quot;{u}.pbe-{j}kjpaw_psl.1.0.0.UPF&quot; for u, j in JENIS.items()}
 
 NP = os.cpu_count()
 os.environ[<span class="str">&quot;PATH&quot;</span>] = <span class="str">&quot;/content/qe/bin:&quot;</span> + os.environ[<span class="str">&quot;PATH&quot;</span>]
@@ -273,25 +277,75 @@ os.environ.update(OPAL_PREFIX=<span class="str">&quot;/content/qe&quot;</span>, 
 for d in (HASIL, KERJA, PSEUDO):
     os.makedirs(d, exist_ok=True)
 
-kandidat = sorted(glob.glob(f&quot;{HASIL}/kandidat*_chgnet.cif&quot;)) or ([CIF] if os.path.exists(CIF) else [])
-KANDIDAT = [read(f) for f in kandidat]
-if not KANDIDAT:                                   <span class="kom"># contoh bawaan: perovskit kubik CsPbBr3</span>
-    KANDIDAT = [Atoms(<span class="str">&quot;CsPbBr3&quot;</span>, scaled_positions=[(0, 0, 0), (.5, .5, .5), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)],
-                      cell=[5.87] * 3, pbc=True)]
+def baca_cif(berkas):
+    <span class="str">&quot;Membaca CIF dan menolak yang belum bisa dihitung.&quot;</span>
+    at = read(berkas)
+    isi = at.info.get(<span class="str">&quot;occupancy&quot;</span>, {}).values()    <span class="kom"># posisi yang ditempati sebagian atau bergantian</span>
+    assert all(len(o) == 1 and min(o.values()) &gt; 0.99 for o in isi), \
+        <span class="str">&quot;CIF ini berisi posisi yang terisi sebagian. Buat dulu susunan atom yang tertata, misalnya dengan VESTA.&quot;</span>
+    d = at.get_all_distances(mic=True)[np.triu_indices(len(at), 1)]
+    assert len(d) == 0 or d.min() &gt; 0.6, f&quot;Ada atom yang bertumpuk (jarak {d.min():.2f} Å). Periksa CIF-nya.&quot;
+    return at
+
+MASUKAN = f&quot;{HASIL}/masukan.cif&quot;                   <span class="kom"># salinan CIF Anda, dipakai bersama oleh notebook ML dan DFT</span>
+asal = CIF or MASUKAN
+if not CIF and os.path.exists(MASUKAN):
+    print(<span class="str">&quot;memakai CIF yang sudah tersimpan di Drive untuk&quot;</span>, NAMA)
+elif not CIF:
+    from google.colab import files
+    asal = <span class="str">&quot;/content/unggahan.cif&quot;</span>
+    open(asal, <span class="str">&quot;wb&quot;</span>).write(next(iter(files.upload().values())))              <span class="kom"># muncul tombol Choose Files</span>
+KANDIDAT = [baca_cif(asal)]
+if asal != MASUKAN:
+    shutil.copy(asal, MASUKAN)                     <span class="kom"># disimpan hanya bila CIF-nya lolos pemeriksaan</span>
+if MULAI == <span class="str">&quot;ml&quot;</span>:
+    berkas = sorted(glob.glob(f&quot;{HASIL}/kandidat*_chgnet.cif&quot;))
+    assert berkas, <span class="str">&quot;Kandidat ML belum ada. Jalankan notebook ML dengan NAMA yang sama, atau pakai MULAI = \&quot;cif\&quot;.&quot;</span>
+    rumus = KANDIDAT[0].get_chemical_formula()
+    KANDIDAT = [read(f) for f in berkas]
+    assert all(a.get_chemical_formula() == rumus for a in KANDIDAT), <span class="str">&quot;Kandidat ML berasal dari CIF lain. Ganti NAMA.&quot;</span>
 UNSUR = sorted(set(KANDIDAT[0].get_chemical_symbols()))
 kurang = [u for u in UNSUR if u not in PP]
-assert not kurang, f&quot;Tambahkan pseudopotensial untuk {kurang} ke dalam PP&quot;
+assert not kurang, f&quot;Tambahkan pseudopotensial untuk {kurang} ke dalam JENIS&quot;
 for u in UNSUR:
     for f in (PP[u], PP[u].replace(<span class="str">&quot;.pbe-&quot;</span>, <span class="str">&quot;.rel-pbe-&quot;</span>)):       <span class="kom"># versi .rel- dipakai saat SOC dihitung</span>
         if not os.path.exists(f&quot;{PSEUDO}/{f}&quot;):
             urllib.request.urlretrieve(f&quot;https://pseudopotentials.quantum-espresso.org/upf_files/{f}&quot;, f&quot;{PSEUDO}/{f}&quot;)
-print(f&quot;{len(KANDIDAT)} kandidat, unsur {UNSUR}, {NP} inti prosesor&quot;)
-</code></pre></div></details></li>
-<li id="kode-bantu"><h3>Siapkan fungsi bantu</h3><div class="cerita"><p>Sel ini belum menghitung apa pun. Isinya alat kerja: penulis berkas masukan, penjalan program, dan pembaca hasil. Sel-sel berikutnya jadi pendek karena alatnya sudah siap.</p><p>Fungsi <code>jalankan</code> bekerja seperti tombol simpan pada permainan. Setiap hitungan yang selesai disalin ke Drive. Kalau sesi Colab terputus, jalankan ulang semua sel, dan hitungan yang sudah selesai dilewati.</p><p class="cek"><b>Yang dicek:</b> Tidak ada pesan kesalahan.</p></div><details class="sumber"><summary>Lihat kode (101 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>def kisi_k(at, tahap):
+def kisi_k(at, tahap):
     <span class="str">&quot;Banyaknya titik-k di setiap arah. Sel yang panjang butuh titik-k lebih sedikit.&quot;</span>
-    return tuple(max(1, round(2 * np.pi / L / JARAK_K[tahap])) for L in at.cell.lengths())
+    return KISI[tahap] or tuple(max(1, round(2 * np.pi / L / JARAK_K[tahap])) for L in at.cell.lengths())
 
-def bagi_k(n):
+at = KANDIDAT[0]
+print(f&quot;{at.get_chemical_formula()}, {len(at)} atom, {len(KANDIDAT)} struktur awal, unsur {UNSUR}, {NP} inti prosesor&quot;)
+print(<span class="str">&quot;kisi (a, b, c, alfa, beta, gama):&quot;</span>, at.cell.cellpar().round(3))
+print(<span class="str">&quot;kisi titik-k:&quot;</span>, {t: kisi_k(at, t) for t in KISI})
+</code></pre></div></details></li>
+<li id="kode-jalur"><h3>Isi jalur zona Brillouin</h3><div class="cerita"><p>Zona Brillouin seperti peta kota, dan struktur pita adalah catatan perjalanan di kota itu. Di sini Anda menentukan sendiri tempat yang dikunjungi dan urutannya.</p><p><b>TITIK</b> berisi nama titik dan koordinatnya. <b>JALUR</b> berisi urutannya. Tanda <code>-</code> berarti disambung, dan tanda <code>|</code> berarti melompat. Tulis <code>G</code> untuk Γ.</p><p>Isi awalnya cocok untuk sel <b>kubik sederhana</b>, jadi gantilah kalau sel Anda berbentuk lain. Koordinatnya mengikuti sel di CIF. Kristal yang sama bisa punya koordinat berbeda kalau selnya ditulis dengan cara lain.</p><p>Kodenya mencetak titik baku menurut bentuk sel Anda sebagai pembanding, lalu menggambar jalurnya di dalam zona Brillouin. Yang dihitung tetap jalur yang Anda isi.</p><p class="cek"><b>Yang dicek:</b> Gambar jalurnya sesuai keinginan Anda, dan tidak ada tulisan PERIKSA yang belum Anda pahami.</p></div><details class="sumber"><summary>Lihat kode (24 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code><span class="kom"># Isi titik dan jalurnya sendiri. Koordinatnya pecahan dari vektor kisi balik sel di CIF Anda. Tulis G untuk Γ.</span>
+TITIK = {<span class="str">&quot;G&quot;</span>: (0, 0, 0),
+         <span class="str">&quot;X&quot;</span>: (0, 0.5, 0),
+         <span class="str">&quot;M&quot;</span>: (0.5, 0.5, 0),
+         <span class="str">&quot;R&quot;</span>: (0.5, 0.5, 0.5)}
+JALUR = <span class="str">&quot;G-X-M-G-R-X|M-R&quot;</span>                          <span class="kom"># tanda - berarti disambung, tanda | berarti melompat</span>
+JUMLAH_K = 120                                     <span class="kom"># banyaknya titik-k di sepanjang jalur</span>
+
+nama_titik = re.split(<span class="str">r&quot;[-|]&quot;</span>, JALUR)
+assert all(re.fullmatch(<span class="str">r&quot;[A-Z]\d*&quot;</span>, n) for n in nama_titik), <span class="str">&quot;Nama titik: satu huruf besar, boleh diikuti angka, misalnya X atau M1&quot;</span>
+assert set(nama_titik) &lt;= set(TITIK), f&quot;Titik {sorted(set(nama_titik) - set(TITIK))} belum ada di TITIK&quot;
+buat_jalur = lambda at: at.cell.bandpath(JALUR.replace(<span class="str">&quot;-&quot;</span>, <span class="str">&quot;&quot;</span>).replace(<span class="str">&quot;|&quot;</span>, <span class="str">&quot;,&quot;</span>), npoints=JUMLAH_K, special_points=TITIK)
+
+<span class="kom"># Pembanding: titik baku menurut bentuk sel. Jalur yang dipakai tetap yang Anda isi di atas.</span>
+baku = at.cell.bandpath(eps=2e-2)
+print(<span class="str">&quot;bentuk sel     :&quot;</span>, at.cell.get_bravais_lattice(eps=2e-2).longname)
+print(<span class="str">&quot;jalur baku     :&quot;</span>, baku.path)
+print(<span class="str">&quot;titik baku     :&quot;</span>, {n: tuple(float(x) for x in np.round(v, 3)) for n, v in baku.special_points.items()})
+print(<span class="str">&quot;jalur Anda     :&quot;</span>, JALUR)
+for n in sorted(set(nama_titik)):
+    if n in baku.special_points and not np.allclose(TITIK[n], baku.special_points[n], atol=0.02):
+        print(f&quot;PERIKSA: {n} Anda {TITIK[n]}, sedangkan titik baku bernama {n} ada di {tuple(float(x) for x in np.round(baku.special_points[n], 3))}&quot;)
+plt.figure(figsize=(5, 5)); buat_jalur(at).plot()
+plt.savefig(f&quot;{HASIL}/zona_brillouin.png&quot;, dpi=200); plt.show()
+</code></pre></div></details></li>
+<li id="kode-bantu"><h3>Siapkan fungsi bantu</h3><div class="cerita"><p>Sel ini belum menghitung apa pun. Isinya alat kerja: penulis berkas masukan, penjalan program, dan pembaca hasil. Sel-sel berikutnya jadi pendek karena alatnya sudah siap.</p><p>Fungsi <code>jalankan</code> bekerja seperti tombol simpan pada permainan. Setiap hitungan yang selesai disalin ke Drive. Kalau sesi Colab terputus, jalankan ulang semua sel, dan hitungan yang sudah selesai dilewati.</p><p class="cek"><b>Yang dicek:</b> Tidak ada pesan kesalahan.</p></div><details class="sumber"><summary>Lihat kode (97 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>def bagi_k(n):
     <span class="str">&quot;Banyaknya kelompok titik-k yang dihitung bersamaan: pembagi NP terbesar, paling banyak 12.&quot;</span>
     return max(d for d in range(1, max(1, min(NP, 12, int(n))) + 1) if NP % d == 0)
 
@@ -407,7 +461,7 @@ for a, d, nama in zip(ax, (E, Ek), (<span class="str">&quot;ecutwfc (Ry)&quot;</
     a.set(xlabel=nama, ylabel=<span class="str">&quot;selisih energi (mRy/atom)&quot;</span>)
 plt.tight_layout(); plt.savefig(f&quot;{HASIL}/uji_konvergensi.png&quot;, dpi=200); plt.show()
 </code></pre></div></details></li>
-<li id="kode-relaks"><h3>Rapikan strukturnya dengan DFT</h3><p class="waktu">Waktu: 20 sampai 35 menit per kandidat</p><div class="cerita"><p>Tiga finalis dari ML sekarang dirapikan sekali lagi dengan DFT. Posisi atom dan ukuran selnya sama-sama boleh berubah. Prosesnya disebut <b>vc-relax</b>. Kandidat dengan energi terendah menjadi pemenangnya.</p><p>Koreksi <b>D3</b> ditambahkan, karena PBE melewatkan gaya tarik lemah antaratom yang berjauhan.</p><p class="cek"><b>Yang dicek:</b> Setiap kandidat konvergen, dan ukuran selnya tidak jauh dari data percobaan.</p></div><details class="sumber"><summary>Lihat kode (17 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>hasil = []
+<li id="kode-relaks"><h3>Rapikan strukturnya dengan DFT</h3><p class="waktu">Waktu: 20 sampai 35 menit per kandidat</p><div class="cerita"><p>Struktur awal, yaitu CIF Anda atau tiga finalis dari ML, sekarang dirapikan dengan DFT. Posisi atom dan ukuran selnya sama-sama boleh berubah. Prosesnya disebut <b>vc-relax</b>. Kalau kandidatnya lebih dari satu, yang energinya terendah menjadi pemenangnya.</p><p>Koreksi <b>D3</b> ditambahkan, karena PBE melewatkan gaya tarik lemah antaratom yang berjauhan.</p><p class="cek"><b>Yang dicek:</b> Setiap kandidat konvergen, dan ukuran selnya tidak jauh dari data percobaan.</p></div><details class="sumber"><summary>Lihat kode (18 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>hasil = []
 for k, at in enumerate(KANDIDAT):
     kisi = kisi_k(at, <span class="str">&quot;relaks&quot;</span>)
     print(f&quot;kandidat {k}: {len(at)} atom, titik-k {kisi}&quot;)
@@ -416,6 +470,7 @@ for k, at in enumerate(KANDIDAT):
         print(<span class="str">&quot;      belum konvergen, kandidat ini dilewati&quot;</span>); continue
     akhir = read(f&quot;{HASIL}/relaks{k}/relaks.out&quot;, format=<span class="str">&quot;espresso-out&quot;</span>, index=-1)
     pita = baca_pita(out)[-int(cari(<span class="str">r&quot;number of k points=\s+(\d+)&quot;</span>, out)):]
+    assert round(cari(ELEKTRON, out)) % 2 == 0, <span class="str">&quot;Jumlah elektronnya ganjil. Kode ini untuk semikonduktor dan isolator tak bermagnet.&quot;</span>
     isi = round(cari(ELEKTRON, out)) // 2          <span class="kom"># tanpa SOC: satu pita memuat dua elektron</span>
     hasil.append(dict(kandidat=k, E_eV_atom=akhir.get_potential_energy() / len(akhir),
                       Eg_PBE=pita[:, isi].min() - pita[:, isi - 1].max(), volume=akhir.get_volume(), struktur=akhir))
@@ -431,13 +486,16 @@ out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot
 NISI = round(cari(ELEKTRON, out))                  <span class="kom"># dengan SOC: satu pita memuat satu elektron</span>
 print(<span class="str">&quot;energi total %.6f Ry, %d elektron&quot;</span> % (cari(ENERGI, out), NISI))
 </code></pre></div></details></li>
-<li id="kode-pita"><h3>Gambar struktur pita</h3><p class="waktu">Waktu: 8 menit</p><div class="cerita"><p>Kita berjalan menyusuri zona Brillouin dan mencatat energi elektron di sepanjang jalan. Jarak antara puncak pita bawah dan dasar pita atas adalah <b>celah pita</b>.</p><p>Warna garis menunjukkan orbital yang paling banyak menyusun pita di titik itu. Kode ini untuk semikonduktor dan isolator, bukan logam.</p><p class="cek"><b>Yang dicek:</b> Celahnya lebih kecil daripada percobaan. Ini wajar, karena PBE memang cenderung mengecilkan celah pita.</p></div><details class="sumber"><summary>Lihat kode (43 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>jalur = at.cell.bandpath(npoints=120, eps=2e-2)    <span class="kom"># lintasan zona Brillouin dipilih otomatis dari bentuk selnya</span>
-out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;pita&quot;</span>, masukan_pw(at, <span class="str">&quot;bands&quot;</span>, <span class="str">&quot;soc&quot;</span>, soc=True, nbnd=NISI + 20, titik=jalur.kpts), nk=bagi_k(120), untuk=<span class="str">&quot;proyeksi&quot;</span>)
+<li id="kode-pita"><h3>Gambar struktur pita</h3><p class="waktu">Waktu: 8 menit</p><div class="cerita"><p>Kita berjalan menyusuri jalur yang tadi Anda isi dan mencatat energi elektron di sepanjang jalan. Jarak antara puncak pita bawah dan dasar pita atas adalah <b>celah pita</b>.</p><p>Warna garis menunjukkan orbital yang paling banyak menyusun pita di titik itu. Kode ini untuk semikonduktor dan isolator, bukan logam.</p><p class="cek"><b>Yang dicek:</b> Celahnya biasanya lebih kecil daripada percobaan, karena PBE memang cenderung mengecilkan celah pita. Kalau muncul tulisan PERIKSA, jalur Anda belum melewati tepi pitanya.</p></div><details class="sumber"><summary>Lihat kode (46 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>jalur = buat_jalur(at)                             <span class="kom"># memakai TITIK dan JALUR yang Anda isi</span>
+out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;pita&quot;</span>, masukan_pw(at, <span class="str">&quot;bands&quot;</span>, <span class="str">&quot;soc&quot;</span>, soc=True, nbnd=NISI + 20, titik=jalur.kpts), nk=bagi_k(JUMLAH_K), untuk=<span class="str">&quot;proyeksi&quot;</span>)
 E = baca_pita(out)
 iv, ic = E[:, NISI - 1].argmax(), E[:, NISI].argmin()
 VBM, EG = E[iv, NISI - 1], E[ic, NISI] - E[iv, NISI - 1]
 print(f&quot;Eg PBE+SOC = {EG:.3f} eV ({<span class="str">&#x27;langsung&#x27;</span> if iv == ic else <span class="str">&#x27;tidak langsung&#x27;</span>})&quot;)
 print(<span class="str">&quot;VBM di k =&quot;</span>, jalur.kpts[iv].round(3), <span class="str">&quot;  CBM di k =&quot;</span>, jalur.kpts[ic].round(3))
+Es = baca_pita(open(f&quot;{HASIL}/soc/scf.out&quot;).read())                          <span class="kom"># bandingkan dengan kisi SCF yang mengisi seluruh zona</span>
+if Es.shape[1] &gt; NISI and Es[:, NISI].min() - Es[:, NISI - 1].max() &lt; EG - 0.02:
+    print(f&quot;PERIKSA: di kisi SCF celahnya {Es[:, NISI].min() - Es[:, NISI - 1].max():.3f} eV, lebih kecil. Jalur Anda belum melewati tepi pitanya.&quot;)
 
 <span class="kom"># Orbital apa yang menyusun setiap pita?</span>
 pr = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;proyeksi&quot;</span>, <span class="str">&quot;&amp;PROJWFC\n  prefix = &#x27;soc&#x27;, outdir = &#x27;./out/&#x27;, lsym = .false.,\n&quot;</span>
@@ -475,16 +533,16 @@ plt.tight_layout(); plt.savefig(f&quot;{HASIL}/pita.png&quot;, dpi=300); plt.sho
 json.dump(dict(NISI=NISI, VBM=float(VBM), EG=float(EG), k_vbm=jalur.kpts[iv].tolist(), k_cbm=jalur.kpts[ic].tolist()),
           open(f&quot;{HASIL}/tepi_pita.json&quot;, <span class="str">&quot;w&quot;</span>), indent=1)
 </code></pre></div></details></li>
-<li id="kode-massa"><h3>Hitung massa efektif dan energi ikat eksiton</h3><div class="cerita"><p>Semakin tajam lengkungan pita, semakin ringan elektronnya terasa. Kita mengambil beberapa titik yang sangat rapat di sekitar tepi pita, lalu mencocokkannya dengan parabola.</p><p>Dua massa itu digabung menjadi <b>massa tereduksi</b>, dan dari situ diperoleh perkiraan energi ikat eksiton dengan model Wannier-Mott. EPS di sini masih angka perkiraan. Tahap terakhir akan menghitungnya sendiri.</p><p class="cek"><b>Yang dicek:</b> Tidak ada tulisan PERHATIAN. Tulisan itu muncul kalau tepi pitanya tidak berada di titik simetri, dan massanya tidak boleh dipakai.</p></div><details class="sumber"><summary>Lihat kode (24 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>DK, N = 0.01, 6                                    <span class="kom"># jarak antartitik (1/Å) dan banyaknya titik di tiap arah</span>
+<li id="kode-massa"><h3>Hitung massa efektif dan energi ikat eksiton</h3><div class="cerita"><p>Semakin tajam lengkungan pita, semakin ringan elektronnya terasa. Kita mengambil beberapa titik yang sangat rapat di sekitar tepi pita, lalu mencocokkannya dengan parabola.</p><p>Dua massa itu digabung menjadi <b>massa tereduksi</b>, dan dari situ diperoleh perkiraan energi ikat eksiton dengan model Wannier-Mott. EPS di sini masih angka perkiraan. Tahap terakhir akan menghitungnya sendiri.</p><p class="cek"><b>Yang dicek:</b> Tidak ada tulisan PERHATIAN. Tulisan itu muncul kalau tepi pitanya jauh dari semua titik yang Anda isi di TITIK, dan massanya tidak boleh dipakai.</p></div><details class="sumber"><summary>Lihat kode (26 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>DK, N = 0.01, 6                                    <span class="kom"># jarak antartitik (1/Å) dan banyaknya titik di tiap arah</span>
 HBAR2_2M = 3.80998                                 <span class="kom"># ħ²/2m0 dalam eV Å²</span>
 EPS = 6.2                                          <span class="kom"># permitivitas perkiraan, ganti dengan nilai bahan Anda</span>
 tepi = json.load(open(f&quot;{HASIL}/tepi_pita.json&quot;))
 balik = 2 * np.pi * np.linalg.inv(at.cell.array).T
 titik = []
 for nama in (<span class="str">&quot;k_vbm&quot;</span>, <span class="str">&quot;k_cbm&quot;</span>):
-    k0 = np.round(2 * np.array(tepi[nama])) / 2    <span class="kom"># titik simetri terdekat, misalnya Γ atau R</span>
+    k0 = min((np.array(v, float) for v in TITIK.values()), key=lambda v: np.linalg.norm((v - tepi[nama]) @ balik))
     if np.linalg.norm((k0 - tepi[nama]) @ balik) &gt; 0.1:
-        print(f&quot;PERHATIAN: {nama} jauh dari titik simetri, jadi massa dari sel ini tidak berlaku&quot;)
+        print(f&quot;PERHATIAN: {nama} jauh dari semua titik di TITIK, jadi massa dari sel ini tidak berlaku&quot;)
     titik += [k0 + n * DK * np.eye(3)[j] @ at.cell.array.T / (2 * np.pi) for j in range(3) for n in range(N + 1)]
 out = jalankan(<span class="str">&quot;soc&quot;</span>, <span class="str">&quot;massa&quot;</span>, masukan_pw(at, <span class="str">&quot;bands&quot;</span>, <span class="str">&quot;soc&quot;</span>, soc=True, nbnd=NISI + 8, titik=titik), nk=bagi_k(len(titik)))
 E, k2, m = baca_pita(out), (np.arange(N + 1) * DK) ** 2, {}
@@ -495,6 +553,8 @@ for a, (nama, i) in enumerate(((<span class="str">&quot;hole&quot;</span>, NISI 
         c = np.polyfit(k2, e, 2)[1]                <span class="kom"># E = E0 + c k² + d k⁴</span>
         balik_m.append((-c if nama == <span class="str">&quot;hole&quot;</span> else c) / HBAR2_2M)
     m[nama] = 3 / sum(balik_m)
+    if min(balik_m) &lt;= 0:
+        print(f&quot;PERHATIAN: titik ini bukan tepi pita yang sebenarnya untuk {nama}, jadi massanya tidak berlaku&quot;)
     print(f&quot;massa {nama}: {m[nama]:.3f} m0, arah x y z:&quot;, np.round(1 / np.array(balik_m), 3))
 MU = m[<span class="str">&quot;hole&quot;</span>] * m[<span class="str">&quot;elektron&quot;</span>] / (m[<span class="str">&quot;hole&quot;</span>] + m[<span class="str">&quot;elektron&quot;</span>])
 print(f&quot;massa tereduksi {MU:.3f} m0, energi ikat eksiton {13605.693 * MU / EPS ** 2:.1f} meV bila eps = {EPS}&quot;)

@@ -3,10 +3,11 @@
 Mesin Colab selalu datang dalam keadaan kosong, seperti dapur kontrakan yang baru dibuka. Peralatannya kita bawa sendiri. Yang dipasang adalah <b>CHGNet</b>, yaitu model machine learning yang sudah belajar dari sekitar 1,5 juta susunan atom hasil DFT, dan <b>ASE</b> serta <b>pymatgen</b> untuk mengolah struktur kristal.
 Google akan meminta izin membuka Drive. Izin ini perlu supaya hasilnya tetap ada setelah sesi Colab berakhir.
 > Muncul tulisan "Mounted at /content/drive".
-@struktur | Masukkan struktur kristalnya
-Kita perlu memberi tahu komputer letak setiap atom. Datanya ada di berkas <b>CIF</b>, semacam denah rumah untuk kristal. Unggah CIF Anda ke panel Files di sisi kiri Colab, lalu ganti NAMA dan CIF pada kode.
-Kalau belum punya CIF, biarkan saja. Kodenya memakai contoh CsPbBr₃ yang hanya berisi 5 atom.
-> Rumus kimia dan ukuran kisi yang tercetak sama dengan bahan Anda.
+@struktur | Masukkan CIF Anda
+Kita perlu memberi tahu komputer letak setiap atom. Datanya ada di berkas <b>CIF</b>, semacam denah rumah untuk kristal.
+Isi NAMA, lalu jalankan selnya. Tombol <b>Choose Files</b> akan muncul untuk memilih CIF dari komputer. Kalau CIF-nya sudah ada di Drive, tulis saja alamatnya di CIF.
+CIF Anda disalin ke Drive, jadi cukup dimasukkan sekali. Pakai NAMA baru untuk setiap CIF baru.
+> Rumus kimia, jumlah atom, dan ukuran kisi yang tercetak sama dengan bahan Anda.
 @acak | Buat banyak struktur awal
 Orang yang mencari titik terendah di pegunungan berkabut sebaiknya turun dari banyak tempat, bukan dari satu tempat saja. Di sini kita membuat 20 titik awal yang berbeda.
 Caranya, setiap atom digeser sedikit secara acak. Kalau di dalam kristal ada molekul, molekulnya diputar utuh, karena arah hadapnya ikut memengaruhi energi. Susunan yang atomnya bertabrakan langsung dibuang.
@@ -18,16 +19,24 @@ Inilah alasan ML dipakai lebih dulu. Merapikan 20 struktur dengan DFT terlalu la
 @simpan | Simpan tiga yang terbaik
 Struktur diurutkan dari energi terendah, struktur yang kembar dibuang, lalu tiga teratas disimpan. Ini seperti babak penyisihan: ML memilih finalisnya, dan DFT yang menentukan juaranya.
 Juara menurut ML jangan langsung dipakai. Selisih energinya sering lebih kecil daripada kesalahan modelnya.
-> Berkas kandidat0_chgnet.cif sudah ada di Drive. Berkas ini dibaca otomatis oleh notebook DFT.
+> Berkas kandidat0_chgnet.cif sudah ada di Drive. Untuk memakainya, isi MULAI = "ml" di notebook DFT.
 #dft
 @pasang | Pasang Quantum ESPRESSO
 Quantum ESPRESSO adalah program gratis yang menyelesaikan persamaan Kohn-Sham. Kita mengambil versi 7.6 yang sudah jadi, jadi tidak perlu merakitnya sendiri.
 Program ini berjalan di CPU. Di Colab, pilih runtime CPU, dan nyalakan High-RAM kalau tersedia. GPU tidak terpakai di sini.
 > Berkas pw.x muncul di daftar, lalu Drive tersambung.
-@atur | Masukkan struktur dan parameternya
-Semua yang perlu Anda ubah ada di bagian atas sel ini: nama bahan, energi potong, dan kerapatan titik-k. Sisanya biasanya dibiarkan.
-Struktur diambil dari hasil tahap ML. Kalau belum ada, kodenya memakai CIF Anda. Kalau CIF juga tidak ada, dipakai contoh CsPbBr₃. <b>Pseudopotensial</b> diunduh otomatis. Untuk unsur yang belum terdaftar, kodenya akan memberi tahu apa yang harus ditambahkan.
-> Jumlah kandidat dan daftar unsurnya benar.
+@atur | Masukkan CIF dan parameternya
+Isi NAMA, lalu jalankan selnya dan pilih CIF lewat tombol <b>Choose Files</b>. Kalau CIF-nya sudah dimasukkan di notebook ML dengan NAMA yang sama, tombolnya tidak muncul lagi.
+MULAI menentukan titik berangkatnya. Pilih <code>"cif"</code> untuk langsung memakai CIF Anda, atau <code>"ml"</code> untuk memakai kandidat dari notebook ML.
+Kisi titik-k boleh diisi sendiri di KISI, misalnya <code>relaks=(6, 6, 6)</code>. Kalau dibiarkan None, kisinya dihitung dari ukuran sel. <b>Pseudopotensial</b> diunduh otomatis sesuai unsur di CIF.
+CIF hasil percobaan kadang berisi posisi yang terisi sebagian, misalnya separuh Br dan separuh I di tempat yang sama. DFT butuh satu atom utuh di setiap tempat, jadi CIF seperti itu ditolak dan perlu ditata dulu.
+> Rumus kimia, jumlah atom, ukuran kisi, dan kisi titik-k yang tercetak sudah benar.
+@jalur | Isi jalur zona Brillouin
+Zona Brillouin seperti peta kota, dan struktur pita adalah catatan perjalanan di kota itu. Di sini Anda menentukan sendiri tempat yang dikunjungi dan urutannya.
+<b>TITIK</b> berisi nama titik dan koordinatnya. <b>JALUR</b> berisi urutannya. Tanda <code>-</code> berarti disambung, dan tanda <code>|</code> berarti melompat. Tulis <code>G</code> untuk Γ.
+Isi awalnya cocok untuk sel <b>kubik sederhana</b>, jadi gantilah kalau sel Anda berbentuk lain. Koordinatnya mengikuti sel di CIF. Kristal yang sama bisa punya koordinat berbeda kalau selnya ditulis dengan cara lain.
+Kodenya mencetak titik baku menurut bentuk sel Anda sebagai pembanding, lalu menggambar jalurnya di dalam zona Brillouin. Yang dihitung tetap jalur yang Anda isi.
+> Gambar jalurnya sesuai keinginan Anda, dan tidak ada tulisan PERIKSA yang belum Anda pahami.
 @bantu | Siapkan fungsi bantu
 Sel ini belum menghitung apa pun. Isinya alat kerja: penulis berkas masukan, penjalan program, dan pembaca hasil. Sel-sel berikutnya jadi pendek karena alatnya sudah siap.
 Fungsi <code>jalankan</code> bekerja seperti tombol simpan pada permainan. Setiap hitungan yang selesai disalin ke Drive. Kalau sesi Colab terputus, jalankan ulang semua sel, dan hitungan yang sudah selesai dilewati.
@@ -37,7 +46,7 @@ Sebelum menimbang, kita pastikan dulu timbangannya cukup teliti. Energi potong d
 Pilih nilai terkecil yang selisihnya sudah di bawah 1 mRy per atom. Lebih besar dari itu hanya menambah waktu.
 > Kurvanya mendatar di daerah abu-abu sebelum nilai yang Anda pilih. Kalau belum, naikkan ECUTWFC atau kecilkan JARAK_K, lalu ulangi dari sel pengaturan.
 @relaks | Rapikan strukturnya dengan DFT | 20 sampai 35 menit per kandidat
-Tiga finalis dari ML sekarang dirapikan sekali lagi dengan DFT. Posisi atom dan ukuran selnya sama-sama boleh berubah. Prosesnya disebut <b>vc-relax</b>. Kandidat dengan energi terendah menjadi pemenangnya.
+Struktur awal, yaitu CIF Anda atau tiga finalis dari ML, sekarang dirapikan dengan DFT. Posisi atom dan ukuran selnya sama-sama boleh berubah. Prosesnya disebut <b>vc-relax</b>. Kalau kandidatnya lebih dari satu, yang energinya terendah menjadi pemenangnya.
 Koreksi <b>D3</b> ditambahkan, karena PBE melewatkan gaya tarik lemah antaratom yang berjauhan.
 > Setiap kandidat konvergen, dan ukuran selnya tidak jauh dari data percobaan.
 @scf | Cari kerapatan elektronnya | 10 menit
@@ -45,13 +54,13 @@ Struktur pemenang dihitung lagi dengan titik-k yang lebih rapat dan dengan <b>SO
 Hasil tahap ini adalah kerapatan elektron. Semua tahap berikutnya memakainya.
 > Energi total tercetak, dan jumlah elektronnya sesuai dengan unsur penyusunnya.
 @pita | Gambar struktur pita | 8 menit
-Kita berjalan menyusuri zona Brillouin dan mencatat energi elektron di sepanjang jalan. Jarak antara puncak pita bawah dan dasar pita atas adalah <b>celah pita</b>.
+Kita berjalan menyusuri jalur yang tadi Anda isi dan mencatat energi elektron di sepanjang jalan. Jarak antara puncak pita bawah dan dasar pita atas adalah <b>celah pita</b>.
 Warna garis menunjukkan orbital yang paling banyak menyusun pita di titik itu. Kode ini untuk semikonduktor dan isolator, bukan logam.
-> Celahnya lebih kecil daripada percobaan. Ini wajar, karena PBE memang cenderung mengecilkan celah pita.
+> Celahnya biasanya lebih kecil daripada percobaan, karena PBE memang cenderung mengecilkan celah pita. Kalau muncul tulisan PERIKSA, jalur Anda belum melewati tepi pitanya.
 @massa | Hitung massa efektif dan energi ikat eksiton
 Semakin tajam lengkungan pita, semakin ringan elektronnya terasa. Kita mengambil beberapa titik yang sangat rapat di sekitar tepi pita, lalu mencocokkannya dengan parabola.
 Dua massa itu digabung menjadi <b>massa tereduksi</b>, dan dari situ diperoleh perkiraan energi ikat eksiton dengan model Wannier-Mott. EPS di sini masih angka perkiraan. Tahap terakhir akan menghitungnya sendiri.
-> Tidak ada tulisan PERHATIAN. Tulisan itu muncul kalau tepi pitanya tidak berada di titik simetri, dan massanya tidak boleh dipakai.
+> Tidak ada tulisan PERHATIAN. Tulisan itu muncul kalau tepi pitanya jauh dari semua titik yang Anda isi di TITIK, dan massanya tidak boleh dipakai.
 @dos | Hitung rapat keadaan | 36 menit
 Kalau struktur pita adalah denah kursi sebuah gedung, <b>rapat keadaan</b> (DOS) adalah jumlah kursi di setiap lantai. Bagian yang kosong di tengahnya adalah celah pita.
 Tahap ini memakai titik-k yang jauh lebih rapat supaya kurvanya halus. pDOS memisahkan sumbangan setiap unsur dan orbital.

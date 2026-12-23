@@ -122,32 +122,46 @@
 </div>
 <div class="coba"><p>Periksa satu kandidat saja. Yang terpilih struktur A, padahal B ternyata lebih baik. Naikkan menjadi dua, dan B ditemukan. Selisih ML dan DFT di sini dibuat sebagai contoh.</p></div>
 </div></div><details class="kamus"><summary>Definisi dan arti simbol</summary><div class="definisi"><h4>Definisi</h4><dl><div><dt><dfn>Minimum lokal</dfn></dt><dd>Struktur yang energinya lebih rendah daripada semua struktur di sekitarnya.</dd></div><div><dt><dfn>Minimum global</dfn></dt><dd>Struktur dengan energi paling rendah di antara semua kemungkinan struktur.</dd></div><div><dt><dfn>Pencarian global</dfn></dt><dd>Pencarian minimum global dengan merelaksasi banyak struktur awal lalu membandingkan energinya.</dd></div><div><dt><dfn>Kandidat</dfn></dt><dd>Struktur hasil relaksasi ML yang dipilih untuk dihitung ulang dengan DFT.</dd></div></dl></div></details></section>
-<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang giliran bahan sungguhan. Lima tahap ini mencari struktur yang stabil dengan model CHGNet, yang sudah selesai dilatih. Hasilnya diteruskan ke <a href="dft.html#kode">runutan DFT</a>.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/ml.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/ml.ipynb" download>Unduh notebook</a></p></div></section>
+<section class="bagian" id="kode"><div><h2>Runutan dan kodenya</h2><p>Sekarang giliran bahan sungguhan. Masukannya CIF milik Anda. Lima tahap ini mencari struktur yang stabil dengan model CHGNet, yang sudah selesai dilatih. Hasilnya diteruskan ke <a href="dft.html#kode">runutan DFT</a>.</p><p class="ambil"><a class="tombol gelap" href="https://colab.research.google.com/github/Alvioreth/dft-ml-interaktif/blob/main/kode/ml.ipynb" target="_blank" rel="noopener">Buka di Google Colab</a><a class="tombol" href="kode/ml.ipynb" download>Unduh notebook</a></p></div></section>
 <ol class="runutan"><li id="kode-pasang"><h3>Pasang pustakanya</h3><div class="cerita"><p>Mesin Colab selalu datang dalam keadaan kosong, seperti dapur kontrakan yang baru dibuka. Peralatannya kita bawa sendiri. Yang dipasang adalah <b>CHGNet</b>, yaitu model machine learning yang sudah belajar dari sekitar 1,5 juta susunan atom hasil DFT, dan <b>ASE</b> serta <b>pymatgen</b> untuk mengolah struktur kristal.</p><p>Google akan meminta izin membuka Drive. Izin ini perlu supaya hasilnya tetap ada setelah sesi Colab berakhir.</p><p class="cek"><b>Yang dicek:</b> Muncul tulisan "Mounted at /content/drive".</p></div><details class="sumber"><summary>Lihat kode (4 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code><span class="kom"># Runtime: GPU T4 bila ada, CPU juga bisa (lebih lambat)</span>
 !pip install -q chgnet==0.4.2 pymatgen ase scipy
 from google.colab import drive
 drive.mount(<span class="str">&quot;/content/drive&quot;</span>)
 </code></pre></div></details></li>
-<li id="kode-struktur"><h3>Masukkan struktur kristalnya</h3><div class="cerita"><p>Kita perlu memberi tahu komputer letak setiap atom. Datanya ada di berkas <b>CIF</b>, semacam denah rumah untuk kristal. Unggah CIF Anda ke panel Files di sisi kiri Colab, lalu ganti NAMA dan CIF pada kode.</p><p>Kalau belum punya CIF, biarkan saja. Kodenya memakai contoh CsPbBr₃ yang hanya berisi 5 atom.</p><p class="cek"><b>Yang dicek:</b> Rumus kimia dan ukuran kisi yang tercetak sama dengan bahan Anda.</p></div><details class="sumber"><summary>Lihat kode (21 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, csv
+<li id="kode-struktur"><h3>Masukkan CIF Anda</h3><div class="cerita"><p>Kita perlu memberi tahu komputer letak setiap atom. Datanya ada di berkas <b>CIF</b>, semacam denah rumah untuk kristal.</p><p>Isi NAMA, lalu jalankan selnya. Tombol <b>Choose Files</b> akan muncul untuk memilih CIF dari komputer. Kalau CIF-nya sudah ada di Drive, tulis saja alamatnya di CIF.</p><p>CIF Anda disalin ke Drive, jadi cukup dimasukkan sekali. Pakai NAMA baru untuk setiap CIF baru.</p><p class="cek"><b>Yang dicek:</b> Rumus kimia, jumlah atom, dan ukuran kisi yang tercetak sama dengan bahan Anda.</p></div><details class="sumber"><summary>Lihat kode (35 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>import os, csv, shutil
 import numpy as np
-from ase import Atoms
 from ase.io import read
 from ase.neighborlist import natural_cutoffs, neighbor_list
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial.transform import Rotation
 
-NAMA = <span class="str">&quot;CsPbBr3&quot;</span>                                   <span class="kom"># nama bahan, dipakai sebagai nama folder</span>
-CIF = <span class="str">&quot;/content/bahan.cif&quot;</span>                         <span class="kom"># unggah CIF Anda ke panel Files, lalu sesuaikan namanya</span>
-HASIL = f&quot;/content/drive/MyDrive/dft_ml/{NAMA}&quot;    <span class="kom"># folder hasil di Drive, dibaca lagi oleh notebook DFT</span>
+NAMA = <span class="str">&quot;bahan_saya&quot;</span>                                <span class="kom"># satu nama untuk satu CIF, menjadi nama folder di Drive</span>
+CIF = <span class="str">&quot;&quot;</span>                                           <span class="kom"># kosong = pilih berkas lewat tombol, atau isi &quot;/content/drive/MyDrive/bahan.cif&quot;</span>
+HASIL = f&quot;/content/drive/MyDrive/dft_ml/{NAMA}&quot;
 os.makedirs(HASIL, exist_ok=True)
 
-if os.path.exists(CIF):
-    awal = read(CIF)
-else:                                              <span class="kom"># contoh bawaan: perovskit kubik CsPbBr3, 5 atom</span>
-    print(<span class="str">&quot;CIF tidak ditemukan, memakai contoh CsPbBr3&quot;</span>)
-    awal = Atoms(<span class="str">&quot;CsPbBr3&quot;</span>, scaled_positions=[(0, 0, 0), (.5, .5, .5), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)],
-                 cell=[5.87] * 3, pbc=True)
+def baca_cif(berkas):
+    <span class="str">&quot;Membaca CIF dan menolak yang belum bisa dihitung.&quot;</span>
+    at = read(berkas)
+    isi = at.info.get(<span class="str">&quot;occupancy&quot;</span>, {}).values()    <span class="kom"># posisi yang ditempati sebagian atau bergantian</span>
+    assert all(len(o) == 1 and min(o.values()) &gt; 0.99 for o in isi), \
+        <span class="str">&quot;CIF ini berisi posisi yang terisi sebagian. Buat dulu susunan atom yang tertata, misalnya dengan VESTA.&quot;</span>
+    d = at.get_all_distances(mic=True)[np.triu_indices(len(at), 1)]
+    assert len(d) == 0 or d.min() &gt; 0.6, f&quot;Ada atom yang bertumpuk (jarak {d.min():.2f} Å). Periksa CIF-nya.&quot;
+    return at
+
+MASUKAN = f&quot;{HASIL}/masukan.cif&quot;                   <span class="kom"># salinan CIF Anda, dipakai bersama oleh notebook ML dan DFT</span>
+asal = CIF or MASUKAN
+if not CIF and os.path.exists(MASUKAN):
+    print(<span class="str">&quot;memakai CIF yang sudah tersimpan di Drive untuk&quot;</span>, NAMA)
+elif not CIF:
+    from google.colab import files
+    asal = <span class="str">&quot;/content/unggahan.cif&quot;</span>
+    open(asal, <span class="str">&quot;wb&quot;</span>).write(next(iter(files.upload().values())))              <span class="kom"># muncul tombol Choose Files</span>
+awal = baca_cif(asal)
+if asal != MASUKAN:
+    shutil.copy(asal, MASUKAN)                     <span class="kom"># disimpan hanya bila CIF-nya lolos pemeriksaan</span>
 print(awal.get_chemical_formula(), len(awal), <span class="str">&quot;atom, kisi&quot;</span>, awal.cell.cellpar().round(3))
 </code></pre></div></details></li>
 <li id="kode-acak"><h3>Buat banyak struktur awal</h3><div class="cerita"><p>Orang yang mencari titik terendah di pegunungan berkabut sebaiknya turun dari banyak tempat, bukan dari satu tempat saja. Di sini kita membuat 20 titik awal yang berbeda.</p><p>Caranya, setiap atom digeser sedikit secara acak. Kalau di dalam kristal ada molekul, molekulnya diputar utuh, karena arah hadapnya ikut memengaruhi energi. Susunan yang atomnya bertabrakan langsung dibuang.</p><p class="cek"><b>Yang dicek:</b> Jumlah molekul yang ditemukan masuk akal, dan struktur awalnya berjumlah 20.</p></div><details class="sumber"><summary>Lihat kode (49 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>JUMLAH_AWAL = 20                                   <span class="kom"># banyaknya struktur awal</span>
@@ -214,7 +228,7 @@ for n, at in enumerate(STRUKTUR, 1):
     print(f&quot;  {n:2d}/{len(STRUKTUR)}  E = {peringkat[-1][0]:.5f} eV/atom, {len(energi)} langkah&quot;, flush=True)
 peringkat.sort(key=lambda p: p[0])                 <span class="kom"># energi terendah di urutan pertama</span>
 </code></pre></div></details></li>
-<li id="kode-simpan"><h3>Simpan tiga yang terbaik</h3><div class="cerita"><p>Struktur diurutkan dari energi terendah, struktur yang kembar dibuang, lalu tiga teratas disimpan. Ini seperti babak penyisihan: ML memilih finalisnya, dan DFT yang menentukan juaranya.</p><p>Juara menurut ML jangan langsung dipakai. Selisih energinya sering lebih kecil daripada kesalahan modelnya.</p><p class="cek"><b>Yang dicek:</b> Berkas kandidat0_chgnet.cif sudah ada di Drive. Berkas ini dibaca otomatis oleh notebook DFT.</p></div><details class="sumber"><summary>Lihat kode (16 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>TERBAIK = 3                                        <span class="kom"># banyaknya kandidat yang diperiksa ulang dengan DFT</span>
+<li id="kode-simpan"><h3>Simpan tiga yang terbaik</h3><div class="cerita"><p>Struktur diurutkan dari energi terendah, struktur yang kembar dibuang, lalu tiga teratas disimpan. Ini seperti babak penyisihan: ML memilih finalisnya, dan DFT yang menentukan juaranya.</p><p>Juara menurut ML jangan langsung dipakai. Selisih energinya sering lebih kecil daripada kesalahan modelnya.</p><p class="cek"><b>Yang dicek:</b> Berkas kandidat0_chgnet.cif sudah ada di Drive. Untuk memakainya, isi MULAI = "ml" di notebook DFT.</p></div><details class="sumber"><summary>Lihat kode (16 baris)</summary><div><button class="tombol salin" type="button">Salin kode</button><pre tabindex="0"><code>TERBAIK = 3                                        <span class="kom"># banyaknya kandidat yang diperiksa ulang dengan DFT</span>
 BEDA_MIN = 0.1                                     <span class="kom"># meV/atom, di bawah ini dianggap struktur kembar</span>
 
 pilihan = []

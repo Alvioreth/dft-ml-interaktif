@@ -5,26 +5,40 @@ from google.colab import drive
 drive.mount("/content/drive")
 
 #@ struktur
-import os, csv
+import os, csv, shutil
 import numpy as np
-from ase import Atoms
 from ase.io import read
 from ase.neighborlist import natural_cutoffs, neighbor_list
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial.transform import Rotation
 
-NAMA = "CsPbBr3"                                   # nama bahan, dipakai sebagai nama folder
-CIF = "/content/bahan.cif"                         # unggah CIF Anda ke panel Files, lalu sesuaikan namanya
-HASIL = f"/content/drive/MyDrive/dft_ml/{NAMA}"    # folder hasil di Drive, dibaca lagi oleh notebook DFT
+NAMA = "bahan_saya"                                # satu nama untuk satu CIF, menjadi nama folder di Drive
+CIF = ""                                           # kosong = pilih berkas lewat tombol, atau isi "/content/drive/MyDrive/bahan.cif"
+HASIL = f"/content/drive/MyDrive/dft_ml/{NAMA}"
 os.makedirs(HASIL, exist_ok=True)
 
-if os.path.exists(CIF):
-    awal = read(CIF)
-else:                                              # contoh bawaan: perovskit kubik CsPbBr3, 5 atom
-    print("CIF tidak ditemukan, memakai contoh CsPbBr3")
-    awal = Atoms("CsPbBr3", scaled_positions=[(0, 0, 0), (.5, .5, .5), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)],
-                 cell=[5.87] * 3, pbc=True)
+def baca_cif(berkas):
+    "Membaca CIF dan menolak yang belum bisa dihitung."
+    at = read(berkas)
+    isi = at.info.get("occupancy", {}).values()    # posisi yang ditempati sebagian atau bergantian
+    assert all(len(o) == 1 and min(o.values()) > 0.99 for o in isi), \
+        "CIF ini berisi posisi yang terisi sebagian. Buat dulu susunan atom yang tertata, misalnya dengan VESTA."
+    d = at.get_all_distances(mic=True)[np.triu_indices(len(at), 1)]
+    assert len(d) == 0 or d.min() > 0.6, f"Ada atom yang bertumpuk (jarak {d.min():.2f} Å). Periksa CIF-nya."
+    return at
+
+MASUKAN = f"{HASIL}/masukan.cif"                   # salinan CIF Anda, dipakai bersama oleh notebook ML dan DFT
+asal = CIF or MASUKAN
+if not CIF and os.path.exists(MASUKAN):
+    print("memakai CIF yang sudah tersimpan di Drive untuk", NAMA)
+elif not CIF:
+    from google.colab import files
+    asal = "/content/unggahan.cif"
+    open(asal, "wb").write(next(iter(files.upload().values())))              # muncul tombol Choose Files
+awal = baca_cif(asal)
+if asal != MASUKAN:
+    shutil.copy(asal, MASUKAN)                     # disimpan hanya bila CIF-nya lolos pemeriksaan
 print(awal.get_chemical_formula(), len(awal), "atom, kisi", awal.cell.cellpar().round(3))
 
 #@ acak
